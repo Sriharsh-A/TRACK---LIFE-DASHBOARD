@@ -39,3 +39,26 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# env (secrets never committed)
+.env
+.env.*
+!.env.example
+
+# supabase local
+supabase/.branches
+supabase/.temp
+.bundle-check/
+
+# signing keys, credentials, builds and databases
+*.keystore
+*.apk
+*.aab
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+credentials.json
+google-services.json
+*service-account*.json
