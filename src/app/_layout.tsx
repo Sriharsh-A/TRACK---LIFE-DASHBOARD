@@ -6,12 +6,13 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { preventScreenCaptureAsync } from 'expo-screen-capture';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
 import { AppText, Background, GlassCard, colors, spacing } from '@/ui';
 import { queryClient } from '@/data/queryClient';
 import { DatabaseProblem } from '@/features/settings/DatabaseProblem';
+import { useScreenPrivacy } from '@/features/settings/useScreenPrivacy';
+import { setCaptureBlocked } from '@/integrations/screenPrivacy';
 import { accessFor } from '@/stores/access';
 import { flushRevocations, isSessionFresh, useAuth } from '@/stores/authStore';
 import { useDb } from '@/stores/dbStore';
@@ -23,9 +24,8 @@ void SplashScreen.preventAutoHideAsync();
 /** No navigator may ever flash its default light background. */
 const navigationTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent' } };
 
-// Blank TRACK in the recent-apps view. On Android this also blocks screenshots of TRACK.
-// Asked for before the first screen is drawn, and kept for as long as the app runs.
-void preventScreenCaptureAsync().catch(() => undefined);
+// Private from before the first screen is drawn. useScreenPrivacy relaxes it once it knows what is on display.
+setCaptureBlocked(true);
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Sora_600SemiBold, Sora_700Bold });
@@ -73,6 +73,7 @@ export default function RootLayout() {
   }, [status]);
 
   const access = accessFor(status, locked);
+  useScreenPrivacy(access);
   const ready = fontsLoaded && access !== 'resolving';
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

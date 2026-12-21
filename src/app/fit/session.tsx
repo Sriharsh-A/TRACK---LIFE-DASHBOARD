@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { AppText, Button, GlassCard, IconButton, NumberStepper, ProgressBar, ProgressRing, Row, Screen, colors, spacing } from '@/ui';
-import { Instructions } from '@/features/fitness/components/ExerciseRow';
+import { HowToButton, HowToSheet } from '@/features/fitness/components/HowTo';
 import { exerciseById, type Exercise } from '@/features/fitness/domain/exercises';
 import { planContext, stepWeight, substitutes } from '@/features/fitness/domain/planner';
 import { clock, elapsedSeconds, parseTarget, type Performance } from '@/features/fitness/domain/session';
@@ -48,6 +48,7 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
   const { sets, limitations, fitness, history, unit } = data;
   const [picked, setPicked] = useState<string | null>(null);
   const [swapping, setSwapping] = useState(false);
+  const [howTo, setHowTo] = useState<Exercise | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const items = useMemo(
@@ -107,7 +108,12 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
   };
 
   return (
-    <Screen back eyebrow={paused ? 'PAUSED' : 'WORKOUT'} title={workout.title}>
+    <Screen
+      back
+      eyebrow={paused ? 'PAUSED' : 'WORKOUT'}
+      title={workout.title}
+      overlay={howTo ? <HowToSheet exercise={howTo} onClose={() => setHowTo(null)} /> : null}
+    >
       <GlassCard>
         <View style={styles.gap}>
           <View style={styles.between}>
@@ -135,9 +141,12 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
       {!paused && active && exercise ? (
         <GlassCard index={1} accent>
           <View style={styles.gap}>
-            <View>
-              <AppText variant="label" tone="electric">{exercise.muscles.join(' · ').toUpperCase()}</AppText>
-              <AppText variant="title">{exercise.name}</AppText>
+            <View style={styles.between}>
+              <View style={styles.flex}>
+                <AppText variant="label" tone="electric">{exercise.muscles.join(' · ').toUpperCase()}</AppText>
+                <AppText variant="title">{exercise.name}</AppText>
+              </View>
+              <HowToButton exercise={exercise} onPress={() => setHowTo(exercise)} />
             </View>
             {conflictsWith(exercise.id, limitations) ? (
               <AppText tone="warning">This conflicts with a limitation you recorded. Swap it or skip it.</AppText>
@@ -180,8 +189,6 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
                 })}
               />
             ) : null}
-            <AppText variant="heading">How to</AppText>
-            <Instructions exercise={exercise} />
           </View>
         </GlassCard>
       ) : null}

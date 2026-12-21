@@ -128,7 +128,29 @@ All eight final device tests passed on the Samsung S23. New order: Fitness, Care
 **Known limits**
 - Steps update while TRACK is open, not in the background.
 - Health Connect gives about 30 days from before you allowed access.
-- The exercise guide is text only.
+- The exercise guide is text only, no pictures or videos.
 - Calorie and food numbers are estimates, not medical advice.
 
 **Status: code-complete, awaiting physical device acceptance** (SETUP.md §8). Phase 3 does not start before Phase 2 is approved.
+
+## 2026-12-21: Phase 2 device testing, first two fixes
+
+**Screenshots were blocked everywhere.** One Android flag did two jobs: blocking screenshots and blanking the recent-apps preview. They are now separate.
+- Screenshots work on Home, Fitness, Career and Settings. Settings has a switch for it.
+- Sign-in, unlock, Finances and any unlisted screen always refuse them (`src/stores/screenPolicy.ts`).
+- `modules/track-privacy`, a small native module, tells Android 13+ to leave the recent-apps preview empty. **It needs a new build.** Until then TRACK blocks capture as soon as it loses the focus, which is best effort.
+
+**"How to" did nothing.** On the workout preview the words were drawn beside the tappable part of the row, not inside it. This came from the earlier change that separated buttons inside list rows. In a running workout "How to" was only a heading above short steps. Now the whole row opens it, and the running workout has a real button.
+- New sheet: muscles, equipment, starting position, steps, breathing, common mistakes, safety, for all exercises (`src/features/fitness/domain/guides.ts`). It is part of the app, so it needs no connection and no database change.
+- The sheet lies over the workout screen, which stays loaded, so typed values, sets and timers are not touched.
+
+**Checks on this PC:** 11 new tests. They press the words "How to" for every exercise and compare sets, rest timer, stopwatch and typed values before and after. Putting the old bug back, reloading the screen under the sheet, or allowing Finances screenshots each makes a test fail. New dev dependencies: `jsdom`, `@types/react-dom`.
+
+**Status: device testing continues.** Phase 3 has not started.
+
+## 2026-12-22: Published on GitHub
+
+- Repository: https://github.com/Sriharsh-A/TRACK---LIFE-DASHBOARD (public). It was empty before.
+- `main` is the stable branch, `milestone/phase-2-fitness` the development checkpoint. Both start at the same commit.
+- Before publishing, all files and the history were checked for secrets and personal data. Personal planning notes were removed, and commits use a GitHub noreply address.
+- Phase 2 is still **code-complete, awaiting physical device acceptance**. Phase 3 has not started.

@@ -9,14 +9,16 @@ interface RowProps {
   detail?: string;
   /** Decoration, part of the tap area. */
   trailing?: ReactNode;
-  /** A control of its own, beside the tap area so screen readers can reach it. */
+  /** A working control of its own, beside the tap area. Plain text here cannot be tapped: use `trailing`. */
   right?: ReactNode;
   last?: boolean;
+  /** Spoken after the label: what a tap does. */
+  hint?: string;
   onPress?: () => void;
 }
 
 /** Label/value line used inside cards (settings, summaries). */
-export function Row({ label, value, detail, trailing, right, last, onPress }: RowProps) {
+export function Row({ label, value, detail, trailing, right, last, hint, onPress }: RowProps) {
   const body = (
     <>
       <View style={styles.text}>
@@ -34,7 +36,7 @@ export function Row({ label, value, detail, trailing, right, last, onPress }: Ro
   return (
     <View style={[styles.row, !last && styles.divider]}>
       {onPress ? (
-        <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[label, detail, value].filter(Boolean).join(', ')} style={({ pressed }) => [styles.body, pressed && styles.pressed]}>
+        <Pressable onPress={onPress} accessibilityRole="button" accessibilityHint={hint} accessibilityLabel={[label, detail, value].filter(Boolean).join(', ')} style={({ pressed }) => [styles.body, pressed && styles.pressed]}>
           {body}
         </Pressable>
       ) : (

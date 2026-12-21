@@ -18,11 +18,13 @@ interface ScreenProps {
   back?: boolean;
   /** Fixed below the scrolling content, e.g. the main action. */
   footer?: ReactNode;
+  /** Drawn over the whole screen, e.g. a BottomSheet. The content below stays mounted. */
+  overlay?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
 }
 
-export function Screen({ title, eyebrow, children, back = false, withTabBar = !back, footer, refreshing, onRefresh }: ScreenProps) {
+export function Screen({ title, eyebrow, children, back = false, withTabBar = !back, footer, overlay, refreshing, onRefresh }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottom = footer ? spacing.xl : contentBottomPadding(insets.bottom, withTabBar);
   const scroll = (
@@ -60,14 +62,18 @@ export function Screen({ title, eyebrow, children, back = false, withTabBar = !b
       <View style={styles.body}>{children}</View>
     </ScrollView>
   );
-  if (withTabBar) return scroll;
+  if (withTabBar) return scroll; // overlays belong on screens without the tab bar
   // Edge-to-edge Android does not shrink the window for the keyboard, so make room here.
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       {/* Pushed on top of other screens, so it must not be see-through. */}
       <Background />
-      {scroll}
-      {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>{footer}</View> : null}
+      {/* One wrapper, always there: adding it with the overlay would remount the screen and lose what you typed. */}
+      <View style={styles.flex} importantForAccessibility={overlay ? 'no-hide-descendants' : 'auto'}>
+        {scroll}
+        {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>{footer}</View> : null}
+      </View>
+      {overlay}
     </KeyboardAvoidingView>
   );
 }

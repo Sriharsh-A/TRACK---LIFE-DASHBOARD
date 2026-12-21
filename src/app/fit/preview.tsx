@@ -3,6 +3,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppText, Button, Choice, GlassCard, Screen, spacing } from '@/ui';
 import { ExerciseRow } from '@/features/fitness/components/ExerciseRow';
+import { HowToSheet } from '@/features/fitness/components/HowTo';
 import { buildWorkout, FOCUS_LABEL, planContext } from '@/features/fitness/domain/planner';
 import type { Focus, TrainingMode } from '@/features/fitness/domain/types';
 import { formatWeight } from '@/features/fitness/domain/units';
@@ -20,6 +21,7 @@ export default function PreviewScreen() {
   const [focusChoice, setFocus] = useState<Focus>('full_a');
   const [modeChoice, setMode] = useState<TrainingMode | null>(null);
   const [minutesChoice, setMinutes] = useState<number | null>(null);
+  const [howTo, setHowTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +52,7 @@ export default function PreviewScreen() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Skip', onPress: () => void skipWorkout(planned!.id).then(() => router.back(), (e) => setError(message(e))) },
     ]);
+  const shown = plan.items.find((i) => i.exercise.id === howTo);
   const later = !!planned && planned.planned_for !== today;
 
   return (
@@ -57,6 +60,7 @@ export default function PreviewScreen() {
       back
       eyebrow={planned ? 'PLANNED WORKOUT' : 'EXTRA WORKOUT'}
       title={plan.title}
+      overlay={shown ? <HowToSheet exercise={shown.exercise} note={shown.note} onClose={() => setHowTo(null)} /> : null}
       footer={
         <>
           {error ? <AppText tone="danger">{error}</AppText> : null}
@@ -83,7 +87,7 @@ export default function PreviewScreen() {
           <ExerciseRow
             key={i.exercise.id}
             exercise={i.exercise}
-            note={i.note}
+            onHowTo={() => setHowTo(i.exercise.id)}
             last={n === plan.items.length - 1}
             detail={`${i.sets} × ${i.reps.replace('-', ' to ')}${i.exercise.timed ? '' : ' reps'}${i.exercise.perSide ? ' each side' : ''}${i.weight ? ` · ${formatWeight(i.weight, unit)}` : ''}`}
           />

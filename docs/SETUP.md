@@ -163,7 +163,7 @@ npm start
 
 **5. Share steps from Samsung Health.** In Samsung Health: Settings → Health Connect → allow steps. In TRACK: Fitness → Steps → Allow step access. Names can differ between versions. If several apps count your steps, open Health Connect → Manage data → Data sources and priority, and put the one you trust first.
 
-From now on Android blocks screenshots of TRACK. That is part of hiding it in recent apps.
+**Screenshots:** allowed by default, and you can turn them off in Settings. Sign-in, unlock and Finances always refuse them. For the guaranteed recent-apps protection you need a build made after `modules/track-privacy` was added (steps 2 and 3).
 
 ## 8. Phase 2 test checklist (Samsung S23)
 
@@ -174,7 +174,10 @@ From now on Android blocks screenshots of TRACK. That is part of hiding it in re
 | 1 | Open the new build for the first time | Still signed in, fingerprint asked, your data still there |
 | 2 | Settings → Security | "Encrypted with SQLCipher" and a version number |
 | 3 | Open recent apps while TRACK shows your weight | Blank preview, no content |
-| 4 | Try to take a screenshot in TRACK | Android refuses |
+| 4 | Take a screenshot on a Fitness screen | It is saved |
+| 4a | Settings → Allow screenshots **off**, try again on Fitness, then turn it back on | Refused while off, allowed again after |
+| 4b | With the switch **on**, try on the Finances tab and on the unlock screen | Android refuses on both |
+| 4c | With the switch **on**, repeat test 3 from a running workout, a few times | Blank preview every time. On the older build, note any time it is not |
 | 5 | Leave TRACK for more than 1 minute, then return | Lock screen, with no flash of your data before it |
 | 6 | Airplane mode, force-close, open TRACK | Fingerprint, then your data |
 | 7 | Sign out, then sign in | Works; your data is back after syncing |
@@ -195,6 +198,8 @@ From now on Android blocks screenshots of TRACK. That is part of hiding it in re
 | # | Test | Expected |
 |---|---|---|
 | 14 | **Airplane mode on.** Start today's workout | Exercises, sets and instructions appear |
+| 14a | Still offline: type a weight, tap **How to**, scroll, close with X, by dragging down, by tapping above it and with Back | The sheet has all 8 parts; your weight is still there each time |
+| 14b | Open **How to** during a rest | The countdown keeps running and the phone still vibrates at the end |
 | 15 | Log a set | Rest countdown starts; phone vibrates at the end |
 | 16 | During a rest, switch to another app for 30 seconds | Countdown is right when you return |
 | 17 | Pause for a minute, then resume | The workout time did not move |
@@ -241,7 +246,7 @@ npm run typecheck
 npx expo lint
 ```
 
-`npm test` runs the real migrations in an embedded Postgres and checks that the anonymous role has no access, that a second identity can't read or write your data, that the integrity constraints and the offline sync engine behave as expected, that sign-out works online and offline, that offline start-up, expired logins and revoked sessions are handled safely, that the local database is encrypted, and that the workout planner, body, food and step rules are right.
+`npm test` runs the real migrations in an embedded Postgres and checks that the anonymous role has no access, that a second identity can't read or write your data, that the integrity constraints and the offline sync engine behave as expected, that sign-out works online and offline, that offline start-up, expired logins and revoked sessions are handled safely, that the local database is encrypted, that every exercise has complete instructions which open from each How to button without disturbing the workout, that screenshots are refused where they must be, and that the workout planner, body, food and step rules are right.
 
 ## Later phases (not needed yet)
 

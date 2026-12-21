@@ -1,0 +1,371 @@
+import type { Exercise } from './exercises';
+
+/** Full instructions for one exercise. Part of the app itself, so they need no connection and no database. */
+export interface Guide {
+  /** Things you need besides the equipment you own, such as a wall or a chair. */
+  props: string[];
+  start: string;
+  steps: string[];
+  breathing: string;
+  mistakes: string[];
+  safety: string[];
+}
+
+const g = (props: string[], start: string, steps: string[], breathing: string, mistakes: string[], safety: string[]): Guide => ({ props, start, steps, breathing, mistakes, safety });
+
+const MAT = 'Mat or carpet';
+const LIFT = 'Breathe in as you lower. Breathe out as you push up.';
+const PULL = 'Breathe out as you pull. Breathe in as you return.';
+const PRESS = 'Breathe in as you lower or return. Breathe out as you press.';
+const RAISE = 'Breathe out as you raise. Breathe in as you lower.';
+const HOLD = 'Take slow, even breaths the whole time. Do not hold your breath.';
+const BRACE = 'Breathe in and tighten your stomach before you lower. Breathe out once you are past the hardest part on the way up.';
+const BAND = 'Check the band for cracks or small tears first. A band that snaps can hit your face.';
+const ANCHOR = 'Test the anchor with a gentle pull before you start. If you use a door, close it and stand on the side it cannot open towards.';
+
+export const GUIDES: Record<string, Guide> = {
+  // squat
+  goblet_squat: g([], 'Stand with your feet about shoulder-width apart, toes slightly out. Hold one dumbbell upright against your chest with both hands under the top end.',
+    ['Tighten your stomach and keep your chest up.', 'Bend your hips and knees together and sit down between your hips.', 'Go as low as you can with your heels down and your back flat.', 'Push the floor away with your whole foot until you stand tall.'], LIFT,
+    ['Heels lifting off the floor.', 'Knees falling inwards.', 'Letting the dumbbell pull your chest forward.'],
+    ['Stay in a range that does not hurt your knees or back.', 'Lower the weight to the floor with bent knees, not a round back.']),
+  barbell_back_squat: g([], 'Set the rack safeties just below your lowest position. Rest the bar on your upper back, not your neck, grip it firmly and step back. Stand with your feet about shoulder-width apart.',
+    ['Take a breath and tighten your stomach.', 'Sit down and back, with your knees following your toes.', 'Go as low as you can with your heels down and your back flat.', 'Drive up, keeping your chest and hips rising together.', 'After the last rep, walk forward until the bar touches the rack, then lower it in.'], BRACE,
+    ['Hips shooting up before the chest.', 'Knees falling inwards.', 'Resting the bar on your neck.'],
+    ['Always use the rack safeties or a spotter.', 'Start with the empty bar and secure the plates with collars.', 'Stop the set when your back starts to round.']),
+  leg_press: g([], 'Sit with your back and hips flat against the pads. Put your feet about shoulder-width apart in the middle of the plate.',
+    ['Press the plate away and release the safety stops.', 'Lower slowly until your knees reach about 90 degrees.', 'Press through your whole foot until your legs are almost straight.', 'Set the safety stops again before you get out.'], PRESS,
+    ['Hips rolling off the pad at the bottom.', 'Snapping the knees straight at the top.', 'Pushing only through the toes.'],
+    ['Never lock your knees hard under load.', 'Go less deep if your lower back lifts from the pad.']),
+  bodyweight_squat: g([], 'Stand with your feet shoulder-width apart and your toes slightly out. Hold your arms in front of you for balance.',
+    ['Push your hips back and bend your knees.', 'Lower as far as you can with your heels on the floor.', 'Push through your whole foot to stand.', 'Finish tall and squeeze your glutes.'], LIFT,
+    ['Heels lifting off the floor.', 'Knees falling inwards.', 'Rounding your back to get lower.'],
+    ['Stay in a range that does not hurt your knees.', 'Hold a door frame if you feel unsteady.']),
+  tempo_squat: g([], 'Stand with your feet shoulder-width apart and your toes slightly out. Hold your arms in front of you.',
+    ['Lower for a slow count of four.', 'Pause for one second at the bottom without relaxing.', 'Stand up at a normal speed.', 'Start the next rep without resting at the top.'], 'Breathe in during the slow way down. Breathe out as you stand. Do not hold your breath in the pause.',
+    ['Speeding up near the bottom.', 'Bouncing out of the pause.', 'Heels lifting off the floor.'],
+    ['Slow reps are harder than they look. Stop before your form breaks.', 'Go less deep if your knees hurt.']),
+  chair_squat: g(['Sturdy chair without wheels'], 'Put the chair with its back against a wall. Stand just in front of it, feet about hip-width apart.',
+    ['Lean forward a little and push your hips back.', 'Lower slowly until you lightly touch the seat.', 'Press through your feet and stand up without using your hands.', 'Stand tall before the next rep.'], LIFT,
+    ['Dropping onto the seat.', 'Rocking to get up.', 'Knees falling inwards.'],
+    ['Make sure the chair cannot slide.', 'Use your hands on your thighs if you need help.']),
+  wall_sit: g(['Clear wall'], 'Stand with your back flat against a wall and your feet about two steps in front of it, hip-width apart.',
+    ['Slide down until your knees are bent to an angle you can hold, 90 degrees at most.', 'Keep your knees above your ankles.', 'Press your lower back into the wall and hold.', 'Slide back up when the time is over.'], HOLD,
+    ['Holding your breath.', 'Pushing on your thighs with your hands.', 'Feet too close to the wall.'],
+    ['Wear shoes with grip or go barefoot. Socks slip.', 'Sit higher if your knees hurt.']),
+  leg_extension: g([], 'Sit with your back against the pad. Line your knees up with the machine’s pivot and put the roller just above your feet.',
+    ['Hold the handles and straighten your legs smoothly.', 'Pause for a moment at the top.', 'Lower slowly until your knees are bent again.'], RAISE,
+    ['Swinging the weight up.', 'Lifting your hips off the seat.', 'Letting the weight drop.'],
+    ['Use a light weight first. This exercise loads the knee directly.', 'Stop if you feel pain behind the kneecap.']),
+
+  // lunge
+  dumbbell_reverse_lunge: g([], 'Stand tall with your feet hip-width apart, a dumbbell in each hand at your sides.',
+    ['Step one foot back and land on the ball of that foot.', 'Lower straight down until the back knee is just above the floor.', 'Push through your front heel to stand and bring the foot back.', 'Finish all reps on one side, then switch.'], LIFT,
+    ['Front heel lifting.', 'Leaning far forward.', 'Feet on one line, which makes you wobble.'],
+    ['Learn it without weights first.', 'Keep the floor behind you clear.']),
+  bulgarian_split_squat: g([], 'Stand about two steps in front of a bench. Hold a dumbbell in each hand and rest the top of your back foot on the bench.',
+    ['Find your balance with most of your weight on the front foot.', 'Lower straight down until your front thigh is close to level.', 'Drive up through the front heel.', 'Finish all reps on one side, then switch.'], LIFT,
+    ['Standing too close to the bench.', 'Pushing with the back leg.', 'Front knee falling inwards.'],
+    ['Make sure the bench cannot slide or tip.', 'If you lose balance, let go of the dumbbells to the side.']),
+  reverse_lunge: g([], 'Stand tall with your feet hip-width apart and your hands on your hips.',
+    ['Step one foot back and land on the ball of that foot.', 'Lower under control until the back knee is just above the floor.', 'Push through your front heel to stand.', 'Finish all reps on one side, then switch.'], LIFT,
+    ['Banging the back knee on the floor.', 'Front heel lifting.', 'Leaning far forward.'],
+    ['Hold a wall if you feel unsteady.', 'Take a smaller range if your knee hurts.']),
+  split_squat: g([], 'Take a long step forward and stay there. Keep your feet hip-width apart and your back heel lifted.',
+    ['Lower straight down until the back knee is just above the floor.', 'Keep your front heel flat.', 'Rise through the front leg without moving your feet.', 'Finish all reps on one side, then switch.'], LIFT,
+    ['A stance that is too short.', 'Moving forward instead of straight down.', 'Front knee falling inwards.'],
+    ['Put something soft under the back knee.', 'Hold a wall if you feel unsteady.']),
+  step_up: g(['Low, stable step'], 'Stand facing the step. Put your whole foot on it.',
+    ['Lean forward slightly.', 'Stand up using the leg on the step.', 'Stand tall at the top.', 'Lower slowly with the same leg working.', 'Finish all reps on one side, then switch.'], 'Breathe out as you step up. Breathe in as you lower.',
+    ['Pushing off with the lower foot.', 'Heel hanging over the edge.', 'Dropping back down.'],
+    ['The step must not move or tip.', 'Start low, below knee height.']),
+
+  // hinge
+  dumbbell_rdl: g([], 'Stand with your feet hip-width apart and the dumbbells in front of your thighs. Keep your knees soft.',
+    ['Tighten your stomach.', 'Push your hips straight back and let the weights slide down close to your legs.', 'Stop when your hamstrings feel tight and your back is still flat.', 'Drive your hips forward to stand.'], BRACE,
+    ['Rounding your back.', 'Turning it into a squat.', 'Weights drifting away from your legs.'],
+    ['Keep your back flat. Going lower is not the goal.', 'Start light and stop if your lower back hurts.']),
+  barbell_rdl: g([], 'Stand with the bar at your thighs, hands just outside your legs, feet hip-width apart and knees soft.',
+    ['Take a breath and tighten your stomach.', 'Push your hips back, keeping the bar against your legs.', 'Stop when your hamstrings are tight, usually just below the knee.', 'Drive your hips forward to stand tall.'], BRACE,
+    ['Rounding your back.', 'Bar moving away from your legs.', 'Leaning back at the top.'],
+    ['Take the bar from a rack at thigh height, not from the floor.', 'Secure the plates with collars.', 'Stop the set when your back starts to round.']),
+  kettlebell_deadlift: g([], 'Stand with the kettlebell between your feet, in line with your ankles. Feet a little wider than your hips.',
+    ['Push your hips back and bend your knees until you can grip the handle.', 'Flatten your back and tighten your stomach.', 'Push the floor away and stand tall.', 'Push your hips back to lower it to the same spot.'], BRACE,
+    ['Rounding your back to reach the handle.', 'Lifting with your arms.', 'Leaning back at the top.'],
+    ['Put the kettlebell on a low, stable block if you cannot reach it with a flat back.', 'Keep your toes clear when you set it down.']),
+  leg_curl: g([], 'Line your knees up with the machine’s pivot. Put the roller just above your heels.',
+    ['Hold the handles.', 'Bend your knees and curl the roller towards you smoothly.', 'Pause for a moment.', 'Lower slowly until your legs are almost straight.'], 'Breathe out as you curl. Breathe in as you lower.',
+    ['Lifting your hips.', 'Swinging the weight.', 'Letting the weight drop.'],
+    ['Start light. Hamstrings can cramp.', 'Stop just before your knees lock straight.']),
+  band_pull_through: g([], 'Anchor the band low behind you. Stand facing away, hold it between your legs and step forward until it is tight.',
+    ['Push your hips back with soft knees and a flat back.', 'Drive your hips forward until you stand tall.', 'Squeeze your glutes for a moment.', 'Return slowly.'], 'Breathe in as your hips go back. Breathe out as you stand.',
+    ['Pulling with your arms.', 'Squatting instead of pushing the hips back.', 'Leaning back at the top.'],
+    [BAND, ANCHOR]),
+  glute_bridge: g([MAT], 'Lie on your back with your knees bent and your feet flat, hip-width apart and close enough to almost touch with your fingertips.',
+    ['Tighten your stomach.', 'Press through your heels and lift your hips.', 'Stop when your knees, hips and shoulders form a line.', 'Pause, then lower slowly.'], RAISE,
+    ['Arching your lower back at the top.', 'Pushing through your toes.', 'Knees falling outwards.'],
+    ['Keep the weight on your shoulders, not your neck.', 'If your hamstrings cramp, bring your feet closer.']),
+  single_leg_bridge: g([MAT], 'Lie on your back with your knees bent and feet flat. Straighten one leg in line with the other thigh.',
+    ['Tighten your stomach.', 'Press through the heel on the floor and lift your hips.', 'Keep both hips at the same height.', 'Pause, then lower slowly.', 'Finish all reps on one side, then switch.'], RAISE,
+    ['One hip dropping.', 'Arching your lower back.', 'Swinging the free leg.'],
+    ['Go back to the two-leg bridge if your hips tilt.', 'Stop if your lower back hurts.']),
+
+  // horizontal push
+  dumbbell_bench_press: g([], 'Lie on the bench with your feet flat on the floor. Hold the dumbbells above your chest with straight arms.',
+    ['Pull your shoulder blades back and down.', 'Lower the weights to chest level, elbows about 45 degrees from your body.', 'Press up until your arms are straight.', 'After the last rep, bring the weights to your thighs and sit up.'], PRESS,
+    ['Elbows straight out to the sides.', 'Bouncing at the bottom.', 'Lifting your hips off the bench.'],
+    ['Choose a weight you can bring into position safely.', 'Do not drop the dumbbells beside you when others are near.']),
+  barbell_bench_press: g([], 'Lie with your eyes under the bar and your feet flat. Grip the bar just wider than your shoulders, thumbs around it.',
+    ['Pull your shoulder blades back and down.', 'Lift the bar out and hold it above your shoulders.', 'Lower it to the middle of your chest under control.', 'Press it back up above your shoulders.', 'Guide it back to the rack before you let go.'], PRESS,
+    ['Bouncing the bar off your chest.', 'Elbows straight out to the sides.', 'Lifting your hips off the bench.'],
+    ['Use safeties or a spotter. Never max out alone.', 'Always wrap your thumbs around the bar.', 'Set the safeties just below the height of your chest.']),
+  machine_chest_press: g([], 'Set the seat so the handles are level with the middle of your chest. Sit with your back against the pad and feet flat.',
+    ['Pull your shoulder blades back.', 'Press forward smoothly until your arms are almost straight.', 'Return slowly until you feel a light stretch in your chest.'], PRESS,
+    ['Shoulders rolling forward.', 'Letting the weight slam.', 'Seat too low, so you press upwards.'],
+    ['Do not let the handles go far behind your chest.', 'Use the foot lever to start, if there is one.']),
+  dumbbell_floor_press: g([MAT], 'Lie on your back with your knees bent. Hold the dumbbells above your chest with straight arms.',
+    ['Lower slowly, elbows about 45 degrees from your body.', 'Stop when your upper arms touch the floor.', 'Pause for a moment.', 'Press up until your arms are straight.'], PRESS,
+    ['Dropping your elbows onto the floor.', 'Wrists bending back.', 'Elbows straight out to the sides.'],
+    ['Roll to your side with the weights close to get up.', 'Keep your fingers clear when you set the weights down.']),
+  push_up: g([MAT], 'Put your hands on the floor just wider than your shoulders. Step your feet back so your body forms a straight line.',
+    ['Tighten your stomach and glutes.', 'Lower your chest close to the floor, elbows about 45 degrees from your body.', 'Push the floor away until your arms are straight.', 'Keep the straight line the whole time.'], LIFT,
+    ['Hips sagging or sticking up.', 'Elbows straight out to the sides.', 'Moving only the head.'],
+    ['Use the incline version if your back sags.', 'Stop if your wrists or shoulders hurt.']),
+  incline_push_up: g(['Sturdy table or counter'], 'Put your hands on the edge, just wider than your shoulders. Walk your feet back until your body is straight.',
+    ['Tighten your stomach and glutes.', 'Lower your chest to the edge.', 'Push away until your arms are straight.', 'Keep your body in one line.'], LIFT,
+    ['Hips sagging.', 'Shrugging your shoulders.', 'Moving only halfway.'],
+    ['Check that the table cannot slide or tip.', 'Wear shoes with grip.']),
+  wall_push_up: g(['Clear wall'], 'Stand an arm’s length from the wall. Put your hands flat on it at chest height, just wider than your shoulders.',
+    ['Tighten your stomach and keep your body straight.', 'Bend your elbows and bring your chest towards the wall.', 'Push away until your arms are straight.'], LIFT,
+    ['Bending at the hips.', 'Shrugging your shoulders.', 'Rushing.'],
+    ['Do not stand on a slippery floor or in socks.', 'Move closer to the wall if your shoulders hurt.']),
+  feet_up_push_up: g(['Low, stable step'], 'Put your hands on the floor just wider than your shoulders. Place your feet on the step behind you, body straight.',
+    ['Tighten your stomach and glutes.', 'Lower your chest close to the floor.', 'Push back up until your arms are straight.', 'Step down one foot at a time when you finish.'], LIFT,
+    ['Hips sagging.', 'Head dropping towards the floor.', 'A step that is too high.'],
+    ['Make sure the step cannot slide.', 'Go back to normal push-ups when your form breaks.']),
+  band_chest_press: g([], 'Anchor the band behind you at chest height. Face away, hold the ends at your chest and step forward until it is tight.',
+    ['Stand with one foot in front and tighten your stomach.', 'Press forward until your arms are straight.', 'Return slowly to your chest.'], PRESS,
+    ['Letting the band pull you back.', 'Shrugging your shoulders.', 'Arching your back.'],
+    [BAND, ANCHOR]),
+
+  // vertical push
+  dumbbell_shoulder_press: g([], 'Stand or sit tall. Hold the dumbbells at shoulder height with your palms forward and elbows slightly in front of your body.',
+    ['Tighten your stomach and glutes.', 'Press the weights overhead until your arms are straight.', 'Pause without shrugging.', 'Lower slowly to your shoulders.'], PRESS,
+    ['Arching your lower back.', 'Pushing with your knees.', 'Elbows far behind your body.'],
+    ['Go lighter if you have to lean back.', 'Stop if your shoulder pinches.']),
+  machine_shoulder_press: g([], 'Set the seat so the handles are at shoulder height. Sit with your back against the pad and feet flat.',
+    ['Tighten your stomach.', 'Press up smoothly until your arms are almost straight.', 'Lower slowly to shoulder height.'], PRESS,
+    ['Arching away from the pad.', 'Shrugging your shoulders.', 'Letting the weight slam.'],
+    ['Do not lower further than is comfortable.', 'Stop if your shoulder pinches.']),
+  band_shoulder_press: g([], 'Stand on the middle of the band with both feet. Hold the ends at shoulder height, palms forward.',
+    ['Tighten your stomach and glutes.', 'Press overhead until your arms are straight.', 'Lower slowly to your shoulders.'], PRESS,
+    ['Arching your lower back.', 'Letting the band snap down.', 'Uneven length on the two sides.'],
+    [BAND, 'Stand on the band with your whole feet so it cannot slip out.']),
+  pike_push_up: g([MAT], 'Start on your hands and feet. Walk your feet in and lift your hips until your body forms an upside-down V.',
+    ['Look at your feet.', 'Bend your elbows and lower the top of your head towards the floor, slightly in front of your hands.', 'Stop just before you touch it.', 'Push back up to the V.'], LIFT,
+    ['Hips dropping, so it becomes a push-up.', 'Elbows straight out to the sides.', 'Letting your head hit the floor.'],
+    ['Never put weight on your head or neck.', 'Stop if you feel dizzy. Your head is below your heart.']),
+
+  // horizontal pull
+  dumbbell_row: g(['Bench, chair or other stable support'], 'Put one hand on the support and lean forward with a flat back. Hold the dumbbell in the other hand with your arm hanging.',
+    ['Tighten your stomach.', 'Pull the weight towards your hip, elbow close to your body.', 'Squeeze your shoulder blade back.', 'Lower until your arm is straight.', 'Finish all reps on one side, then switch.'], PULL,
+    ['Twisting your body to lift.', 'Rounding your back.', 'Pulling towards the shoulder.'],
+    ['The support must not move.', 'Go lighter if you feel it in your lower back.']),
+  seated_cable_row: g([], 'Sit with your feet on the plates and your knees soft. Hold the handle with straight arms and sit tall.',
+    ['Pull the handle to your stomach, elbows close to your body.', 'Squeeze your shoulder blades together.', 'Return slowly until your arms are straight.'], PULL,
+    ['Rocking back and forth.', 'Rounding your back.', 'Shrugging your shoulders.'],
+    ['Bend your knees when you reach for the handle.', 'Return the handle slowly before you let go.']),
+  chest_supported_row: g([], 'Set the bench to a low incline. Lie with your chest on it, feet on the floor and a dumbbell in each hand.',
+    ['Let your arms hang straight.', 'Pull both weights towards your sides.', 'Squeeze your shoulder blades together.', 'Lower slowly.'], PULL,
+    ['Lifting your chest off the bench.', 'Shrugging your shoulders.', 'Dropping the weights down.'],
+    ['Lock the bench angle before you lie down.', 'Keep your neck in line with your back.']),
+  band_row: g([], 'Anchor the band at chest height. Face it, hold the ends with straight arms and step back until it is tight.',
+    ['Stand tall with soft knees.', 'Pull your elbows back along your sides.', 'Squeeze your shoulder blades together.', 'Return slowly.'], PULL,
+    ['Leaning back.', 'Shrugging your shoulders.', 'Letting the band snap back.'],
+    [BAND, ANCHOR]),
+  prone_y_raise: g([MAT], 'Lie face down with your forehead just above the floor. Stretch your arms out in a Y shape, thumbs up.',
+    ['Pull your shoulder blades back and down.', 'Lift your arms a little off the floor.', 'Pause for a moment.', 'Lower slowly.'], RAISE,
+    ['Lifting your head to look forward.', 'Shrugging your shoulders.', 'Swinging your arms.'],
+    ['A small lift is enough.', 'Stop if your shoulder pinches.']),
+  reverse_snow_angel: g([MAT], 'Lie face down with your arms at your sides and your palms down. Keep your forehead just above the floor.',
+    ['Lift your chest and arms slightly.', 'Sweep your arms out and up as far as is comfortable.', 'Sweep them back to your sides.', 'Lower and relax before the next rep.'], 'Breathe out as your arms sweep out. Breathe in as they come back.',
+    ['Lifting too high and bending your lower back.', 'Craning your neck.', 'Rushing the sweep.'],
+    ['Keep your chest low if you feel your lower back.', 'Make the sweep smaller if your shoulder pinches.']),
+
+  // vertical pull
+  lat_pulldown: g([], 'Set the pad so it holds your thighs. Grip the bar just wider than your shoulders and sit down with straight arms.',
+    ['Lean back slightly and lift your chest.', 'Pull your elbows down until the bar reaches your upper chest.', 'Pause for a moment.', 'Return slowly until your arms are straight.'], PULL,
+    ['Pulling the bar behind your neck.', 'Swinging your body.', 'Letting the weight pull you up.'],
+    ['Always pull in front of your head.', 'Hold the bar until the weight is down.']),
+  band_lat_pulldown: g([], 'Anchor the band above your head. Kneel or stand facing it and hold the ends with your arms up.',
+    ['Tighten your stomach.', 'Pull your elbows down to your sides.', 'Squeeze your shoulder blades down.', 'Return slowly.'], PULL,
+    ['Leaning back.', 'Shrugging your shoulders.', 'Letting the band snap up.'],
+    [BAND, ANCHOR]),
+  pull_up: g([], 'Hang from the bar with your palms facing away and your hands just wider than your shoulders.',
+    ['Pull your shoulder blades down.', 'Pull your elbows towards your ribs until your chin passes the bar.', 'Lower slowly until your arms are straight.', 'Step or lower yourself down to finish. Do not drop.'], PULL,
+    ['Swinging or kicking.', 'Stopping halfway down.', 'Stretching your neck to reach the bar.'],
+    ['Check that the bar is fixed before you hang.', 'Stop before your grip fails.']),
+  dead_hang: g([], 'Stand on a stable step so you can reach the bar. Grip it just wider than your shoulders.',
+    ['Take your weight off the step slowly.', 'Hang with straight arms.', 'Pull your shoulders gently away from your ears.', 'Step back onto the step to finish.'], HOLD,
+    ['Sinking completely into your shoulders.', 'Swinging.', 'Holding your breath.'],
+    ['Check that the bar is fixed before you hang.', 'Keep your toes on the step to take some weight if you need to.', 'Finish before your grip fails.']),
+
+  // arms and shoulders
+  dumbbell_curl: g([], 'Stand tall with a dumbbell in each hand, arms at your sides and palms forward.',
+    ['Keep your elbows at your sides.', 'Curl the weights towards your shoulders.', 'Pause for a moment.', 'Lower slowly until your arms are straight.'], RAISE,
+    ['Swinging your body.', 'Elbows moving forward.', 'Dropping the weights down.'],
+    ['Go lighter if you have to lean back.', 'Keep your wrists straight.']),
+  cable_curl: g([], 'Set the pulley low. Stand facing it and hold the bar with your palms up and your arms straight.',
+    ['Keep your elbows at your sides.', 'Curl the bar towards your shoulders.', 'Pause for a moment.', 'Lower slowly.'], RAISE,
+    ['Leaning back.', 'Elbows moving forward.', 'Letting the weight slam.'],
+    ['Keep your wrists straight.', 'Stop if the inside of your elbow hurts.']),
+  band_curl: g([], 'Stand on the middle of the band with both feet. Hold the ends with your palms forward and your arms straight.',
+    ['Keep your elbows at your sides.', 'Curl your hands towards your shoulders.', 'Pause for a moment.', 'Lower slowly.'], RAISE,
+    ['Letting the band snap down.', 'Elbows moving forward.', 'Leaning back.'],
+    [BAND, 'Stand on the band with your whole feet so it cannot slip out.']),
+  cable_pushdown: g([], 'Set the pulley high. Stand close to it and hold the bar with your elbows bent at your sides.',
+    ['Lean forward a little and tighten your stomach.', 'Push down until your arms are straight.', 'Pause for a moment.', 'Return slowly until your forearms are just above level.'], 'Breathe out as you push down. Breathe in as you return.',
+    ['Elbows moving away from your sides.', 'Pushing with your body weight.', 'Letting the weight pull your hands up fast.'],
+    ['Keep your wrists straight.', 'Stop if your elbows hurt.']),
+  dumbbell_triceps_extension: g([MAT], 'Lie on your back. Hold the dumbbells above your shoulders with straight arms and your palms facing each other.',
+    ['Keep your upper arms still.', 'Bend your elbows and lower the weights beside your head.', 'Straighten your arms again.'], PRESS,
+    ['Upper arms moving back and forth.', 'Elbows opening out wide.', 'Lowering too fast.'],
+    ['Start light. The weights pass close to your face.', 'Stop if your elbows hurt.']),
+  band_pushdown: g([], 'Anchor the band above your head. Face it and hold the ends with your elbows bent at your sides.',
+    ['Tighten your stomach.', 'Push down until your arms are straight.', 'Pause for a moment.', 'Return slowly.'], 'Breathe out as you push down. Breathe in as you return.',
+    ['Elbows moving away from your sides.', 'Leaning on the band.', 'Letting it snap back up.'],
+    [BAND, ANCHOR]),
+  close_push_up: g([MAT], 'Put your hands on the floor under your shoulders. Step your feet back so your body forms a straight line.',
+    ['Tighten your stomach and glutes.', 'Lower with your elbows close to your ribs.', 'Stop when your chest is close to the floor.', 'Push back up until your arms are straight.'], LIFT,
+    ['Elbows opening out to the sides.', 'Hips sagging.', 'Hands touching each other, which strains the wrists.'],
+    ['Use a sturdy table edge to make it easier.', 'Stop if your wrists or elbows hurt.']),
+  lateral_raise: g([], 'Stand tall with a light dumbbell in each hand at your sides. Keep your elbows slightly bent.',
+    ['Raise your arms out to the sides.', 'Stop at shoulder height.', 'Pause for a moment.', 'Lower slowly.'], RAISE,
+    ['Swinging the weights up.', 'Shrugging your shoulders.', 'Raising above shoulder height.'],
+    ['Use much less weight than for a press.', 'Move your arms slightly forward if your shoulder pinches.']),
+  band_lateral_raise: g([], 'Stand on the middle of the band. Hold the ends at your sides with your elbows slightly bent.',
+    ['Raise your arms out to the sides.', 'Stop at shoulder height.', 'Pause for a moment.', 'Lower slowly.'], RAISE,
+    ['Leaning to one side.', 'Shrugging your shoulders.', 'Letting the band snap down.'],
+    [BAND, 'Stand on the band with your whole feet so it cannot slip out.']),
+
+  // calves
+  dumbbell_calf_raise: g([], 'Stand with your feet hip-width apart and a dumbbell in each hand at your sides.',
+    ['Press through the balls of your feet and rise as high as you can.', 'Pause for a moment.', 'Lower slowly until your heels touch the floor.'], RAISE,
+    ['Bouncing.', 'Rolling onto the outside of your feet.', 'Bending your knees to help.'],
+    ['Do it near a wall in case you lose balance.', 'Start light if your Achilles tendon is sensitive.']),
+  calf_raise: g(['Wall or chair for balance'], 'Stand with your feet hip-width apart and your fingertips on the wall.',
+    ['Press through the balls of your feet and rise as high as you can.', 'Pause for a moment.', 'Lower slowly until your heels touch the floor.'], RAISE,
+    ['Bouncing.', 'Rolling onto the outside of your feet.', 'Leaning on the wall.'],
+    ['Go barefoot or wear flat shoes with grip.', 'Stop if your Achilles tendon hurts.']),
+
+  // core
+  plank: g([MAT], 'Lie face down and put your elbows under your shoulders, forearms on the floor.',
+    ['Lift your body onto your forearms and toes.', 'Form a straight line from head to heels.', 'Tighten your stomach and glutes.', 'Hold, then lower your knees first.'], HOLD,
+    ['Hips sagging.', 'Hips sticking up.', 'Holding your breath.'],
+    ['Drop to your knees if your lower back hurts.', 'End the set when your hips start to sag.']),
+  dead_bug: g([MAT], 'Lie on your back with your arms straight up. Lift your legs so your knees are bent above your hips.',
+    ['Press your lower back into the floor.', 'Slowly lower one arm behind you and the opposite leg towards the floor.', 'Stop before your lower back lifts.', 'Return and switch sides.'], 'Breathe out as your arm and leg go down. Breathe in as they return.',
+    ['Lower back lifting off the floor.', 'Moving too fast.', 'Lowering the arm and leg of the same side.'],
+    ['Keep the leg bent or higher if your back lifts.', 'Stop if your lower back hurts.']),
+  heel_taps: g([MAT], 'Lie on your back with your knees bent above your hips and your arms at your sides.',
+    ['Press your lower back into the floor.', 'Lower one heel slowly and tap the floor.', 'Bring the leg back up.', 'Switch legs.'], 'Breathe out as the heel goes down. Breathe in as it returns.',
+    ['Lower back lifting off the floor.', 'Dropping the heel.', 'Opening the knee angle too far.'],
+    ['Stop above the floor if your back lifts.', 'Stop if your lower back hurts.']),
+  bird_dog: g([MAT], 'Start on your hands and knees, hands under your shoulders and knees under your hips.',
+    ['Tighten your stomach.', 'Reach one arm forward and the opposite leg back.', 'Stop when both are in line with your back.', 'Pause, return and switch sides.'], 'Breathe out as you reach. Breathe in as you return.',
+    ['Arching your lower back.', 'Hips tipping to one side.', 'Looking up.'],
+    ['Put something soft under your knees.', 'Move only the leg if your wrist or shoulder hurts.']),
+  side_plank: g([MAT], 'Lie on your side with your elbow under your shoulder. Stack your feet or put one in front of the other.',
+    ['Tighten your stomach.', 'Lift your hips until your body forms a straight line.', 'Hold and keep your chest open.', 'Lower slowly, then switch sides.'], HOLD,
+    ['Hips sagging.', 'Rolling forward.', 'Sinking into the shoulder.'],
+    ['Rest your lower knee on the floor to make it easier.', 'Stop if your shoulder hurts.']),
+  pallof_press: g([], 'Anchor the band at chest height and stand side-on to it. Hold it with both hands at your chest and step away until it is tight.',
+    ['Stand with soft knees and tighten your stomach.', 'Press your hands straight forward.', 'Hold for a moment and do not let the band turn you.', 'Return to your chest.', 'Finish all reps on one side, then switch.'], 'Breathe out as you press. Breathe in as you return.',
+    ['Turning towards the anchor.', 'Leaning away from it.', 'Shrugging your shoulders.'],
+    [BAND, ANCHOR]),
+  crunch: g([MAT], 'Lie on your back with your knees bent and your feet flat. Put your fingertips lightly beside your head.',
+    ['Tighten your stomach.', 'Lift your head and shoulder blades off the floor.', 'Pause for a moment.', 'Lower slowly.'], RAISE,
+    ['Pulling on your neck.', 'Sitting all the way up.', 'Using momentum.'],
+    ['Keep space for a fist between your chin and chest.', 'Cross your arms on your chest if your neck hurts.']),
+
+  // cardio
+  stationary_bike: g([], 'Set the saddle so your knee stays slightly bent when the pedal is at its lowest. Sit with relaxed shoulders.',
+    ['Start with a light resistance for a minute.', 'Raise it until you breathe faster but can still talk.', 'Pedal in smooth circles.', 'Go easier for the last 30 seconds.'], 'Breathe steadily. You should be able to say a short sentence.',
+    ['A saddle that is too low.', 'Hips rocking from side to side.', 'Hunching over the handles.'],
+    ['Let the pedals stop before you get off.', 'Stop if you feel dizzy or have chest pain, and get medical help if chest pain does not go away at once.']),
+  march_in_place: g([], 'Stand tall with your feet hip-width apart and your arms relaxed.',
+    ['Lift one knee to a comfortable height.', 'Swing the opposite arm forward.', 'Put the foot down softly.', 'Switch sides in a steady rhythm.'], 'Breathe steadily. You should be able to talk.',
+    ['Leaning back.', 'Stamping your feet.', 'Holding your breath.'],
+    ['Hold a chair if you feel unsteady.', 'Lift your knees less if your hips or knees hurt.']),
+  shadow_boxing: g([], 'Stand with one foot slightly in front, knees soft and your fists up beside your chin.',
+    ['Throw a light, relaxed punch forward.', 'Bring the hand straight back to your chin.', 'Switch hands and keep a steady rhythm.', 'Move your feet a little and stay loose.'], 'Breathe out shortly with each punch. Do not hold your breath.',
+    ['Snapping your elbow straight.', 'Dropping the other hand.', 'Tense shoulders.'],
+    ['Keep furniture and people out of reach.', 'Stop a little before your elbow is straight.']),
+  jumping_jacks: g([], 'Stand tall with your feet together and your arms at your sides.',
+    ['Jump your feet out wider than your shoulders.', 'Raise your arms overhead at the same time.', 'Land softly with bent knees.', 'Jump back to the start and repeat.'], 'Breathe in a steady rhythm. Do not hold your breath.',
+    ['Landing on stiff legs.', 'Knees falling inwards.', 'Starting faster than you can keep up.'],
+    ['Wear shoes and use a floor that is not slippery.', 'Step out to the side instead of jumping if your joints hurt.']),
+
+  // mobility
+  cat_cow: g([MAT], 'Start on your hands and knees, hands under your shoulders and knees under your hips.',
+    ['Slowly round your back up and let your head drop.', 'Slowly let your back dip and lift your chest.', 'Keep moving between the two without forcing either end.'], 'Breathe out as you round. Breathe in as your back dips.',
+    ['Moving too fast.', 'Forcing the end position.', 'Bending your elbows.'],
+    ['Put something soft under your knees.', 'Keep the movement small if your back or neck hurts.']),
+  hip_flexor_stretch: g([MAT], 'Kneel on one knee on something soft. Put the other foot flat in front of you.',
+    ['Stand tall through your upper body and squeeze the glute of the kneeling side.', 'Shift your hips gently forward.', 'Hold when you feel a stretch at the front of the hip.', 'Return and switch sides.'], HOLD,
+    ['Arching your lower back.', 'Leaning forward instead of moving the hips.', 'Bouncing.'],
+    ['Stretch gently. It must not hurt.', 'Hold a chair if you feel unsteady.']),
+  hamstring_stretch: g([MAT], 'Lie on your back with both knees bent. Hold behind one thigh with both hands.',
+    ['Slowly straighten that leg towards the ceiling.', 'Stop at a gentle stretch. The knee may stay a little bent.', 'Hold.', 'Bend the knee, lower the leg and switch sides.'], HOLD,
+    ['Pulling on the knee joint.', 'Bouncing.', 'Lifting your head and shoulders.'],
+    ['Stretch gently. It must not hurt.', 'Ease off if you feel tingling down the leg.']),
+  chest_stretch: g(['Door frame'], 'Stand in a doorway. Rest one forearm on the frame with your elbow at shoulder height or a little lower.',
+    ['Take a small step forward.', 'Turn your body gently away from the arm.', 'Hold when you feel a stretch across your chest.', 'Return and switch sides.'], HOLD,
+    ['Elbow too high.', 'Shrugging your shoulder.', 'Arching your lower back.'],
+    ['Make sure the door cannot close on you.', 'Ease off if the front of your shoulder pinches or your arm tingles.']),
+  calf_stretch: g(['Clear wall'], 'Stand facing a wall with your hands on it. Step one foot back and keep both feet pointing forward.',
+    ['Straighten the back leg and press the heel down.', 'Bend the front knee and lean towards the wall.', 'Hold when you feel a stretch in the calf.', 'Return and switch sides.'], HOLD,
+    ['Back heel lifting.', 'Back foot turning out.', 'Bouncing.'],
+    ['Wear shoes with grip or go barefoot.', 'Ease off if your Achilles tendon hurts.']),
+  seated_twist: g(['Sturdy chair without wheels'], 'Sit tall on the chair with your feet flat on the floor.',
+    ['Put one hand on the opposite knee.', 'Turn your upper body gently towards that knee’s side, starting from your ribs.', 'Hold.', 'Return to the middle and switch sides.'], 'Breathe in to sit taller. Breathe out to turn, then keep breathing slowly.',
+    ['Pulling yourself round with your arms.', 'Slumping.', 'Lifting one hip off the chair.'],
+    ['Turn only as far as is comfortable.', 'Stop if your back hurts or a leg tingles.']),
+  joint_circles: g(['Chair'], 'Sit comfortably with your back straight and your arms relaxed.',
+    ['Circle both wrists slowly in one direction, then the other.', 'Lift one foot and circle the ankle both ways.', 'Switch feet and repeat until the time is over.'], 'Breathe normally and slowly.',
+    ['Circling too fast.', 'Tense shoulders.', 'Forcing the joint past a comfortable range.'],
+    ['Clicking without pain is usually harmless.', 'Make the circles smaller if a joint hurts.']),
+  deep_breathing: g([MAT], 'Lie on your back with your knees bent. Put one hand on your stomach and the other on your chest.',
+    ['Breathe in so the hand on your stomach rises.', 'Keep the hand on your chest almost still.', 'Breathe out slowly and let your stomach fall.', 'Repeat without forcing it.'], 'In through your nose for about four seconds, out for about six.',
+    ['Breathing high into your chest.', 'Tense shoulders.', 'Forcing very deep breaths.'],
+    ['Go back to normal breathing if you feel dizzy.', 'Shorten the counts if they feel too long.']),
+};
+
+const EQUIPMENT_NAME: Record<Exercise['needs'][number], string> = {
+  dumbbells: 'Dumbbells', bench: 'Bench', bands: 'Resistance band', pullup_bar: 'Pull-up bar', kettlebell: 'Kettlebell',
+  barbell: 'Barbell and rack', cable: 'Cable machine', machines: 'Weight machine', cardio_machine: 'Exercise bike',
+};
+const ONE_DUMBBELL = new Set(['goblet_squat', 'dumbbell_row']);
+
+/** Everything the instructions sheet shows, ready to display. */
+export interface Instructions extends Omit<Guide, 'props'> {
+  name: string;
+  muscles: string[];
+  equipment: string[];
+}
+
+export function instructionsFor(exercise: Exercise): Instructions {
+  const { props, ...guide } = GUIDES[exercise.slug] ?? fallback(exercise);
+  const equipment = [...exercise.needs.map((n) => (n === 'dumbbells' && ONE_DUMBBELL.has(exercise.slug) ? 'One dumbbell' : EQUIPMENT_NAME[n])), ...props];
+  return {
+    ...guide,
+    name: exercise.name,
+    muscles: exercise.muscles.map((m) => m[0]!.toUpperCase() + m.slice(1)),
+    equipment: equipment.length ? equipment : ['None'],
+  };
+}
+
+/** Unreachable while every exercise has a guide (tested). Shows what is known instead of an empty sheet. */
+function fallback(e: Exercise): Guide {
+  return { props: [], start: e.steps[0] ?? '', steps: e.steps.slice(1), breathing: HOLD, mistakes: ['Moving too fast.'], safety: ['Stop if anything hurts.'] };
+}

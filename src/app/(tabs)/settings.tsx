@@ -5,6 +5,8 @@ import { AppText, Button, GlassCard, Row, Screen, colors } from '@/ui';
 import { getCipherVersion, getDb } from '@/data/sqlite/db';
 import { useAuth } from '@/stores/authStore';
 import { useLock } from '@/stores/lockStore';
+import { usePrivacy } from '@/stores/privacyStore';
+import { recentsHidden } from '@/integrations/screenPrivacy';
 import { getBiometricAvailability, type BiometricAvailability } from '@/integrations/biometrics';
 import { confirmSignOut } from '@/features/settings/confirmSignOut';
 import { SyncStatusCard } from '@/features/settings/SyncStatusCard';
@@ -13,6 +15,8 @@ export default function SettingsScreen() {
   const session = useAuth((s) => s.session);
   const lockEnabled = useLock((s) => s.enabled);
   const setLockEnabled = useLock((s) => s.setEnabled);
+  const screenshotsAllowed = usePrivacy((s) => s.screenshotsAllowed);
+  const setScreenshotsAllowed = usePrivacy((s) => s.setScreenshotsAllowed);
   const [cipher, setCipher] = useState<string | null>(null);
   const [bio, setBio] = useState<BiometricAvailability | null>(null);
 
@@ -51,7 +55,30 @@ export default function SettingsScreen() {
           }
         />
         <Row label="Data on this phone" detail={cipher ? `Encrypted with SQLCipher ${cipher}` : 'Not opened yet'} />
-        <Row label="Recent apps and screenshots" detail="TRACK is hidden in recent apps. Android then also blocks screenshots of it." last />
+        <Row
+          label="Allow screenshots"
+          detail="Sign-in, unlock and Finances are always blocked"
+          right={
+            <Switch
+              value={screenshotsAllowed}
+              onValueChange={setScreenshotsAllowed}
+              trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
+              thumbColor={colors.textPrimary}
+              accessibilityLabel="Allow screenshots"
+            />
+          }
+        />
+        <Row
+          label="Preview in recent apps"
+          detail={
+            recentsHidden
+              ? 'Always hidden by Android'
+              : screenshotsAllowed
+                ? 'Hidden as you leave TRACK. The next TRACK build lets Android guarantee it'
+                : 'Hidden, because screenshots are blocked'
+          }
+          last
+        />
       </GlassCard>
 
       <SyncStatusCard index={2} />

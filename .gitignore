@@ -62,3 +62,9 @@ supabase/.temp
 credentials.json
 google-services.json
 *service-account*.json
+
+# personal documents and statements
+/*.pdf
+/*.csv
+/*.xlsx
+/*.docx

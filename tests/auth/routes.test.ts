@@ -13,6 +13,7 @@ it('lists every top-level route inside a guard', () => {
 
 it('protects previews and covers the app in the background', () => {
   const layout = readFileSync('src/app/_layout.tsx', 'utf8');
-  expect(layout).toMatch(/^void preventScreenCaptureAsync\(\)/m); // at start, not after an effect
+  expect(layout).toMatch(/^setCaptureBlocked\(true\);/m); // at start, not after an effect
+  expect(layout).toContain('useScreenPrivacy(access)');
   expect(layout.indexOf('{covered ?')).toBeGreaterThan(layout.indexOf('</Stack>')); // drawn on top
 });

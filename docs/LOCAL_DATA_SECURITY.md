@@ -21,8 +21,15 @@
 
 ## Screens and previews
 
-- TRACK sets Android's secure-window flag at start. The recent-apps view shows no content.
-- **Side effect:** Android then blocks screenshots and screen recordings of TRACK, yours included.
+- Screenshots, the recent-apps preview and sign-in privacy are three separate rules:
+
+| Rule | How it works |
+|---|---|
+| Screenshots | Settings → Allow screenshots, on by default. Covers Home, Fitness, Career and Settings |
+| Always private | Sign-in, unlock, Finances and any screen not listed in `src/stores/screenPolicy.ts` refuse screenshots, whatever the switch says |
+| Recent-apps preview | Android 13+ leaves it empty through the small native module `modules/track-privacy`, without blocking screenshots |
+
+- **Builds made before that module** hide the preview differently: TRACK blocks capture as soon as it loses the focus. Android could take the preview a moment earlier, so this is best effort until the next build.
 - While TRACK is in the background, an opaque cover hides everything. It lifts only after TRACK has decided whether to lock, so content cannot flash first.
 - A running workout survives the lock. After unlocking you return to it.
 
@@ -44,3 +51,5 @@ Use a release build for daily use once real financial data exists (Phase 8).
 - Never use `withExclusiveTransactionAsync`: it opens a second connection without the key. Use `inTransaction` in `src/data/sqlite/write.ts`.
 - Never open the database anywhere except `src/data/sqlite/db.ts`.
 - Every new route must sit inside a guard in `src/app/_layout.tsx`. `tests/auth/routes.test.ts` checks this.
+- A new area of the app is private until it is added to the list in `screenPolicy.ts`. Never add Finances. When Home starts to show money (Phase 5), take `index` off the list or hide the amounts.
+- Use `BottomSheet`, not React Native's `Modal`: a Modal is a separate window that the background cover does not reach.

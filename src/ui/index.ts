@@ -5,6 +5,7 @@ export { Button } from './Button';
 export { TextField } from './TextField';
 export { Background } from './Background';
 export { Screen } from './Screen';
+export { BottomSheet } from './BottomSheet';
 export { Icon, type IconName } from './icons';
 export * from './controls';
 export * from './progress';
