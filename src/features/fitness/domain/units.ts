@@ -13,6 +13,11 @@ export const toDisplayWeight = (kg: number, u: UnitSystem) => round(u === 'imper
 export const fromDisplayWeight = (v: number, u: UnitSystem) => round(u === 'imperial' ? v * KG_PER_LB : v, 2);
 export const toDisplayLength = (cm: number, u: UnitSystem) => round(u === 'imperial' ? cm / CM_PER_IN : cm, 1);
 export const fromDisplayLength = (v: number, u: UnitSystem) => round(u === 'imperial' ? v * CM_PER_IN : v, 1);
+/** Training weights keep a second decimal, because plates come in 1.25 kg. */
+export const toDisplayLoad = (kg: number, u: UnitSystem) => (u === 'imperial' ? toDisplayWeight(kg, u) : round(kg, 2));
+/** Two decimals in both units, so equipment weights survive switching back and forth. */
+export const toExactLoad = (kg: number, u: UnitSystem) => round(u === 'imperial' ? kg / KG_PER_LB : kg, 2);
+export const formatLoad = (kg: number, u: UnitSystem) => `${toDisplayLoad(kg, u)} ${weightUnit(u)}`;
 export const formatWeight = (kg: number, u: UnitSystem) => `${toDisplayWeight(kg, u)} ${weightUnit(u)}`;
 
 export function cmToFeet(cm: number): { feet: number; inches: number } {

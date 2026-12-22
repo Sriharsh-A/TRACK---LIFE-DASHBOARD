@@ -8,7 +8,7 @@ import { dayTotals } from '@/features/fitness/domain/foods';
 import type { PlannedExercise } from '@/features/fitness/domain/planner';
 import { clock, elapsedSeconds, type WeekDay } from '@/features/fitness/domain/session';
 import { formatWeight, toDisplayWeight, weightUnit } from '@/features/fitness/domain/units';
-import { message } from '@/features/fitness/labels';
+import { message, targetText } from '@/features/fitness/labels';
 import { useSteps } from '@/features/fitness/stepsStore';
 import { useFitness, useFoodLogs, type FitnessData } from '@/features/fitness/useFitness';
 import { useFitnessRefresh, useToday } from '@/features/fitness/useToday';
@@ -62,6 +62,12 @@ function Dashboard({ data, fitness }: { data: FitnessData; fitness: NonNullable<
     <Screen quiet title="Fitness" refreshing={steps.running} onRefresh={() => void refresh()}>
       <StepsHero steps={todaySteps} goal={fitness.daily_step_target} status={steps.status} />
 
+      {fitness.health_flags && fitness.ability && Object.keys(fitness.ability).length ? null : (
+        <Section title={fitness.health_flags ? 'Find your starting point' : 'Health check first'} hint="Opens the questions" onPress={() => router.push({ pathname: '/fit/setup', params: { step: fitness.health_flags ? 'ability' : 'health' } })}>
+          <AppText tone="secondary">{fitness.health_flags ? 'Seven quick answers pick the right version of each exercise.' : 'Seven short questions before your next workout. Your history stays as it is.'}</AppText>
+        </Section>
+      )}
+
       <Card raised={!!running}>
         {running ? (
           <View style={styles.gap}>
@@ -76,7 +82,7 @@ function Dashboard({ data, fitness }: { data: FitnessData; fitness: NonNullable<
               {preview.items.length ? <AppText variant="number" tone="secondary">{preview.minutes} min</AppText> : null}
             </View>
             <AppText variant="display">{next.title}</AppText>
-            {preview.items.length ? <Lineup items={preview.items} /> : <AppText tone="secondary">No safe exercise fits. Open it to change the settings.</AppText>}
+            {preview.items.length ? <Lineup items={preview.items} /> : <AppText tone="secondary">{preview.reason ?? 'No safe exercise fits. Open it to change the settings.'}</AppText>}
             <Button size="large" label="View workout" onPress={() => router.push({ pathname: '/fit/preview', params: { id: next.id } })} />
           </View>
         ) : (
@@ -151,7 +157,7 @@ function Lineup({ items }: { items: PlannedExercise[] }) {
       {items.slice(0, 4).map((i, n) => (
         <View key={i.exercise.id} style={[styles.exercise, n > 0 && styles.rule]}>
           <AppText style={styles.flex} numberOfLines={1}>{i.exercise.name}</AppText>
-          <AppText variant="number" tone="secondary">{i.sets} × {i.reps}</AppText>
+          <AppText variant="number" tone="secondary">{i.exercise.pattern === 'cardio' ? targetText(i.exercise, i.sets, i.reps) : `${i.sets} × ${i.reps}`}</AppText>
         </View>
       ))}
       {items.length > 4 ? <View style={[styles.exercise, styles.rule]}><AppText tone="secondary">and {items.length - 4} more</AppText></View> : null}

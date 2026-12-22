@@ -27,7 +27,7 @@ export function useFitnessRefresh(enabled = true) {
 }
 
 /** Today's session, steps and week, from the rows on this phone. */
-export function useToday({ today, fitness, limitations, history, workouts }: FitnessData) {
+export function useToday({ today, fitness, limitations, history, workouts, training }: FitnessData) {
   const steps = useStepRows().find((r) => r.activity_date === today)?.steps ?? null;
   const week = weekConsistency(workouts, today);
   const todays = workouts.filter((w) => w.planned_for === today);
@@ -35,8 +35,8 @@ export function useToday({ today, fitness, limitations, history, workouts }: Fit
   const doneToday = todays.some((w) => w.status === 'completed');
   const upcoming = workouts.filter((w) => w.status === 'planned' && (w.planned_for ?? '') > today).sort((a, b) => a.planned_for!.localeCompare(b.planned_for!))[0] ?? null;
   const preview = useMemo(
-    () => (fitness && next?.focus ? buildWorkout(next.focus, planContext(fitness, limitations, { mode: next.mode ?? undefined }), history, today) : null),
-    [next, fitness, limitations, history, today],
+    () => (fitness && next?.focus ? buildWorkout(next.focus, planContext(fitness, limitations, { mode: next.mode ?? undefined }, training), history, today) : null),
+    [next, fitness, limitations, history, today, training],
   );
   return { steps, week, next, doneToday, upcoming, preview };
 }

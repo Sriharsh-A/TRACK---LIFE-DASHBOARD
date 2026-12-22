@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as device from '../auth/device';
 import { factoryReset, killApp, setOnline } from '../auth/device';
 import { addDays, dateKey, weekday } from '@/features/fitness/domain/dates';
-import type { Exercise } from '@/features/fitness/domain/exercises';
+import { exerciseBySlug, type Exercise } from '@/features/fitness/domain/exercises';
 import type { StepGroup } from '@/features/fitness/domain/steps';
 import type { FitnessProfile, Workout, WorkoutExercise, WorkoutSet } from '@/features/fitness/domain/types';
 
@@ -29,7 +29,7 @@ let local: Local;
 const fitness: Omit<FitnessProfile, 'id' | 'start_weight_kg' | 'calorie_target' | 'protein_target_g' | 'setup_completed_at'> = {
   height_cm: 175, target_weight_kg: 72, goals: ['build_muscle'], fitness_level: 'beginner', workout_location: 'home', equipment: ['dumbbells'], dumbbell_weights_kg: [5, 7.5, 10],
   workout_space: 'standard', preferred_minutes: 40, workout_days: [0, 1, 2, 3, 4, 5, 6], training_mode: 'home', split: 'auto', diet_preferences: [], daily_step_target: 8000,
-  unit_system: 'metric', sex: null, activity_level: 'light',
+  unit_system: 'metric', sex: null, activity_level: 'light', health_flags: [], ability: {},
 };
 const setup = (over = {}, limitations: { body_area: string; description: null; severity: 'mild'; avoid_tags: string[] }[] = []) =>
   repo.completeSetup({ profile: { date_of_birth: '1995-05-05', country: 'India' }, fitness: { ...fitness, ...over }, weightKg: 80, limitations });
@@ -206,5 +206,84 @@ describe('food', () => {
     await repo.deleteCustomFood(bar!.id);
     expect(await local.readCached('custom_foods')).toEqual([]);
     expect(await local.readCached('food_logs')).toMatchObject([{ name: 'Bar', kcal: 200, quantity: 2, value_source: 'label' }]);
+  });
+});
+
+describe('adaptive training, offline', () => {
+  it('starts nothing before the health questions are answered, and nothing hard before clearance', async () => {
+    await setup({ health_flags: null });
+    await expect(extra()).rejects.toThrow('health questions');
+    await repo.saveFitness({ health_flags: ['symptoms'] });
+    await expect(extra()).rejects.toThrow('No safe exercise');
+    await repo.saveFitness({ health_flags: ['condition'] });
+    const id = await extra();
+    expect((await workouts()).find((w) => w.id === id)).toMatchObject({ focus: 'recovery' });
+  });
+
+  it('stores what was asked for, the time plan and how you felt', async () => {
+    await setup({ preferred_minutes: 60 });
+    const id = await extra({ minutes: 60, tired: true });
+    const w = (await workouts()).find((x) => x.id === id)!;
+    expect(w).toMatchObject({ requested_minutes: 60, readiness: 'tired' });
+    expect(w.plan_breakdown).toMatchObject({ warm: 360, cool: 240 });
+    expect(Object.keys(w.plan_breakdown!).sort()).toEqual(['cardio', 'change', 'cool', 'rest', 'setup', 'warm', 'work']);
+  });
+
+  it('plans the real length of each workout, and again when your days or health answers change', async () => {
+    await setup({ preferred_minutes: 60 });
+    await repo.ensurePlan();
+    const before = (await workouts()).filter((w) => w.status === 'planned');
+    expect(before.filter((w) => w.focus !== 'recovery')).toHaveLength(3);
+    for (const w of before.filter((x) => x.focus !== 'recovery')) expect(w.est_minutes).toSatisfy((m: number) => m >= 57 && m <= 65);
+    await repo.saveFitness({ health_flags: ['condition'] });
+    expect((await workouts()).filter((w) => w.status === 'planned').every((w) => w.focus === 'recovery')).toBe(true);
+  });
+
+  it('keeps effort answers, and leaves out an exercise that hurt until you say it is fine', async () => {
+    await setup();
+    const id = await extra();
+    const [first, second] = await items(id);
+    await repo.logSet(first!, done);
+    await repo.rateExercise(first!, { reps_left: 3 });
+    await repo.reportPain(first!);
+    await repo.reportPain(second!); // before any set
+    const [a, b] = await items(id);
+    expect(a).toMatchObject({ reps_left: 3, feedback: ['pain'], status: 'done' });
+    expect(b).toMatchObject({ feedback: ['pain'], status: 'skipped' });
+    await repo.discardWorkout(id); // throwing the workout away does not forget the pain
+    expect((await items(await extra())).map((i) => i.exercise_id)).not.toContain(first!.exercise_id);
+    await repo.discardWorkout((await workouts()).find((w) => w.status === 'in_progress')!.id);
+    await repo.resolvePain(first!.exercise_id);
+    expect((await items(await extra())).map((i) => i.exercise_id)).toContain(first!.exercise_id);
+  });
+
+  it('keeps the meaning of old sets when you change how you write weights down', async () => {
+    await setup({ dumbbell_basis: 'each' });
+    const id = await extra();
+    const press = (await items(id)).find((i) => i.exercise_id === exerciseBySlug.get('dumbbell_floor_press')!.id)!;
+    await repo.logSet(press, done);
+    await repo.finishWorkout(id);
+    await repo.saveFitness({ dumbbell_basis: 'total' });
+    expect(await sets()).toMatchObject([{ weight_kg: 10, weight_basis: 'each' }]);
+    const next = await extra();
+    const again = (await items(next)).find((i) => i.exercise_id === press.exercise_id)!;
+    await repo.logSet(again, { ...done, weight_kg: 20 });
+    expect((await sets()).map((s) => s.weight_basis).sort()).toEqual(['each', 'total']);
+  });
+
+  it('lets a movement back in only together with the day it was allowed', async () => {
+    await setup({}, [{ body_area: 'knee', description: null, severity: 'mild', avoid_tags: ['knee', 'impact'] }]);
+    const [l] = await local.readCached<{ id: string }>('physical_limitations');
+    await repo.clearMovements(l!.id, ['knee']);
+    expect(await local.readCached('physical_limitations')).toMatchObject([{ active: true, cleared_tags: ['knee'], cleared_on: TODAY }]);
+    await repo.clearMovements(l!.id, []);
+    expect(await local.readCached('physical_limitations')).toMatchObject([{ cleared_tags: [], cleared_on: null }]);
+  });
+
+  it('remembers an accepted or declined calorie change', async () => {
+    await setup();
+    await repo.reviewCalories(-100);
+    await repo.reviewCalories(0);
+    expect(await local.readCached('fitness_profiles')).toMatchObject([{ calorie_adjustment: -100, calorie_reviewed_on: TODAY }]);
   });
 });

@@ -3,13 +3,32 @@ export type UnitSystem = 'metric' | 'imperial';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Goal = 'lose_fat' | 'build_muscle' | 'get_stronger' | 'improve_endurance' | 'general_health';
 export type TrainingMode = 'home' | 'gym' | 'dumbbell' | 'bodyweight';
-export type SplitPref = 'auto' | 'full_body' | 'upper_lower' | 'push_pull_legs';
-export type Focus = 'full_a' | 'full_b' | 'upper' | 'lower' | 'push' | 'pull' | 'legs' | 'recovery';
+export type SplitPref = 'auto' | 'full_body' | 'upper_lower' | 'push_pull_legs' | 'muscle_group';
+export type Focus = 'full_a' | 'full_b' | 'full_c' | 'upper' | 'lower' | 'push' | 'pull' | 'legs' | 'chest' | 'back' | 'shoulders' | 'recovery';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active';
 export type Space = 'compact' | 'standard' | 'large';
-export type Equipment = 'dumbbells' | 'bench' | 'barbell' | 'kettlebell' | 'bands' | 'pullup_bar' | 'cable' | 'machines' | 'cardio_machine';
+export type Equipment = 'dumbbells' | 'bench' | 'barbell' | 'rack' | 'kettlebell' | 'bands' | 'pullup_bar' | 'cable' | 'machines' | 'cardio_machine';
 export type Severity = 'mild' | 'moderate' | 'severe';
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type HealthFlag = 'condition' | 'symptoms' | 'advice' | 'pregnant' | 'kidney' | 'diabetes_medicine' | 'eating_disorder';
+/** How two dumbbells are logged. Plans and comparisons always use the weight of each. */
+export type WeightBasis = 'each' | 'total';
+export type Feedback = 'pain' | 'fatigue' | 'difficult';
+export type Progression = 'reps' | 'tempo' | 'extra_set' | 'trial';
+export interface Plate {
+  kg: number;
+  count: number; // how many you own in total
+}
+/** Your answers to the starting check. Missing = not answered. It picks a starting version; it is not medical clearance. */
+export interface Ability {
+  chair?: 'yes' | 'no';
+  push_up?: 'floor' | 'counter' | 'wall' | 'none';
+  step?: 'yes' | 'no';
+  floor?: 'yes' | 'no';
+  hinge?: 'yes' | 'no';
+  walk?: 'yes' | 'no';
+  last_trained?: 'now' | 'weeks' | 'months' | 'longer' | 'never';
+}
 /** 'label' = you copied it from the packet. Everything else is an estimate. */
 export type ValueSource = 'estimate' | 'label';
 
@@ -43,6 +62,18 @@ export interface FitnessProfile {
   calorie_target: number | null; // null = use the estimate
   protein_target_g: number | null;
   setup_completed_at: string | null;
+  // Added later: rows saved before that lack them, so every reader must allow undefined.
+  health_flags?: HealthFlag[] | null; // null = not asked yet
+  health_cleared_on?: string | null;
+  ability?: Ability;
+  dumbbell_count?: number;
+  dumbbell_handle_kg?: number | null; // adjustable dumbbells: one empty handle with its collars
+  barbell_kg?: number | null;
+  plates?: Plate[];
+  dumbbell_basis?: WeightBasis | null;
+  deficit_pace?: 'gentle' | 'moderate';
+  calorie_adjustment?: number;
+  calorie_reviewed_on?: string | null;
 }
 
 export interface Limitation {
@@ -52,6 +83,9 @@ export interface Limitation {
   severity: Severity;
   avoid_tags: string[];
   active: boolean;
+  /** Movements you confirmed a professional allowed. Only valid together with the date. */
+  cleared_tags?: string[];
+  cleared_on?: string | null;
 }
 
 export interface Workout {
@@ -66,6 +100,20 @@ export interface Workout {
   paused_at: string | null;
   paused_seconds: number;
   est_minutes: number | null;
+  requested_minutes?: number | null;
+  plan_breakdown?: Breakdown | null;
+  readiness?: 'good' | 'tired' | null;
+}
+
+/** Seconds per part of a session. */
+export interface Breakdown {
+  warm: number;
+  work: number;
+  rest: number;
+  setup: number;
+  change: number;
+  cardio: number;
+  cool: number;
 }
 
 export interface WorkoutExercise {
@@ -80,6 +128,11 @@ export interface WorkoutExercise {
   note: string | null;
   status: 'pending' | 'done' | 'skipped' | 'replaced';
   replaced_by_exercise_id: string | null;
+  reps_left?: number | null;
+  feedback?: Feedback[];
+  pain_resolved_at?: string | null;
+  progression?: Progression | null;
+  pair?: number | null;
 }
 
 export interface WorkoutSet {
@@ -89,6 +142,7 @@ export interface WorkoutSet {
   reps: number | null;
   weight_kg: number | null;
   duration_seconds: number | null;
+  weight_basis?: WeightBasis | null; // null = logged before this was asked
 }
 
 export interface BodyMetric {

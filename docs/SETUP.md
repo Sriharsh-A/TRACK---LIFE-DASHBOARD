@@ -141,7 +141,7 @@ You can do 18 and 23 back to back; the 65-minute wait is what makes the login ex
 
 Do these in order. The first step matters: without it, fitness entries stay on the phone and show as failed uploads. They are kept, and "Retry" sends them later.
 
-**1. Update the database.** Two new migrations: fitness tables and the exercise library.
+**1. Update the database.** Four migrations belong to Phase 2: the fitness tables, the exercise library, and since 22 December the adaptive training columns with 20 new exercises. They only add; your workouts and records stay as they are. The command runs only the ones that are missing.
 
 ```powershell
 npx supabase db push --remote
@@ -187,8 +187,8 @@ npm start
 
 | # | Test | Expected |
 |---|---|---|
-| 9 | Fitness → Set up fitness, all 7 steps | Dashboard appears with your own numbers |
-| 10 | In step 7 choose a body area, then press Next without adding it | TRACK stops you and asks you to add or cancel it |
+| 9 | Fitness → Set up fitness, all 9 steps | Dashboard appears with your own numbers |
+| 10 | In the last step choose a body area, then press Next without adding it | TRACK stops you and asks you to add or cancel it |
 | 11 | Change units to lb, ft and back | Values convert; nothing is lost |
 | 12 | Profile → add a limitation, then open a planned workout | No exercise that loads it |
 | 13 | Profile → Your training: change days | The plan follows the new days |
@@ -209,6 +209,20 @@ npm start
 | 21 | Finish | Summary matches what you did; it appears in History |
 | 22 | Airplane mode off, wait a moment | Settings: 0 waiting, 0 failed |
 | 23 | Start the same workout again | "Last time" shows your sets; suggested weights are sensible |
+
+**Adaptive training** (22 December)
+
+| # | Test | Expected |
+|---|---|---|
+| 23a | Open Fitness after the update | "Health check first" appears. Old workouts and records are still in History |
+| 23b | Answer the health check and "Your starting point" | The notice disappears and the week is planned again |
+| 23c | Profile → Your equipment: enter your handle, bar and plates, and how you write down two dumbbells | In a workout, − and + move only between weights you can make, and the plates for each end are shown |
+| 23d | Open a workout, choose 60 and then 90 min | 60: strength and cardio shown apart, 57 to 65 min. 90: a reason and a shorter option, unless your level supports it |
+| 23e | Choose "Tired" | Fewer sets |
+| 23f | Finish an exercise | "How was that?" appears. You can answer, or ignore it |
+| 23g | Tap "It hurts", choose "Just tired", then again "It hurts" | First nothing changes. Then the exercise stops and gentler ones are offered |
+| 23h | Finish. Open the profile | The exercise is under "Left out because it hurt" until you tap "Fine again" |
+| 23i | Finish a complete workout and compare the times | The summary shows planned and real time. Tell me if they differ by more than 10 minutes |
 
 **Steps**
 
@@ -246,7 +260,7 @@ npm run typecheck
 npx expo lint
 ```
 
-`npm test` runs the real migrations in an embedded Postgres and checks that the anonymous role has no access, that a second identity can't read or write your data, that the integrity constraints and the offline sync engine behave as expected, that sign-out works online and offline, that offline start-up, expired logins and revoked sessions are handled safely, that the local database is encrypted, that every exercise has complete instructions which open from each How to button without disturbing the workout, that screenshots are refused where they must be, and that the workout planner, body, food and step rules are right.
+`npm test` runs the real migrations in an embedded Postgres and checks that the anonymous role has no access, that a second identity can't read or write your data, that the integrity constraints and the offline sync engine behave as expected, that sign-out works online and offline, that offline start-up, expired logins and revoked sessions are handled safely, that the local database is encrypted, that every exercise has complete instructions which open from each How to button without disturbing the workout, that screenshots are refused where they must be, that the workout planner, body, food and step rules are right, and that none of the 18 findings in `docs/FITNESS_AUDIT.md` can return.
 
 ## Later phases (not needed yet)
 

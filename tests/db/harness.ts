@@ -31,13 +31,18 @@ const SUPABASE_SHIM = `
 export const OWNER = '11111111-1111-4111-8111-111111111111';
 export const INTRUDER = '22222222-2222-4222-8222-222222222222';
 
-export async function createTestDb(): Promise<PGlite> {
-  const db = new PGlite();
-  await db.exec(SUPABASE_SHIM);
+/** Runs every migration, or only those from `from` up to, not including, `before`. */
+export async function migrate(db: PGlite, { from = '', before = '~' } = {}): Promise<void> {
   const dir = path.resolve(__dirname, '../../supabase/migrations');
-  for (const file of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.sql') && f >= from && f < before).sort()) {
     await db.exec(readFileSync(path.join(dir, file), 'utf8'));
   }
+}
+
+export async function createTestDb(before?: string): Promise<PGlite> {
+  const db = new PGlite();
+  await db.exec(SUPABASE_SHIM);
+  await migrate(db, { before });
   return db;
 }
 

@@ -59,6 +59,8 @@ export interface Milestone {
   kg: number;
   /** Earliest sensible date at the safe rate. */
   by: string;
+  /** At half that rate. Weight loss slows down over time, so one exact date would be false precision. */
+  latest: string;
   reached: boolean;
 }
 
@@ -72,6 +74,6 @@ export function milestones(start: number, current: number, target: number, today
     const kg = round(start + (total * (i + 1)) / steps, 1);
     const reached = direction === 'lose' ? current <= kg : current >= kg;
     const weeks = Math.abs(current - kg) / safeWeeklyRate(current, direction);
-    return { kg, by: reached ? today : addDays(today, Math.ceil(weeks * 7)), reached };
+    return { kg, by: reached ? today : addDays(today, Math.ceil(weeks * 7)), latest: reached ? today : addDays(today, Math.ceil(weeks * 14)), reached };
   });
 }

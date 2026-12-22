@@ -4,11 +4,11 @@ import { AppText, Button, Choice, Card, IconButton, NumberStepper, ProgressBar, 
 import { useTable } from '@/data/queryClient';
 import { addDays, shortDate } from '@/features/fitness/domain/dates';
 import { dayTotals, foodProblem, foodsFor } from '@/features/fitness/domain/foods';
-import { calorieFloor } from '@/features/fitness/domain/targets';
+import { calorieFloor, suggestCalories } from '@/features/fitness/domain/targets';
 import type { CustomFood, Meal, ValueSource } from '@/features/fitness/domain/types';
 import { parseNumber } from '@/features/fitness/domain/units';
 import { message } from '@/features/fitness/labels';
-import { deleteCustomFood, deleteFoodLog, logFood, saveCustomFood, saveFitness } from '@/features/fitness/repo';
+import { deleteCustomFood, deleteFoodLog, logFood, reviewCalories, saveCustomFood, saveFitness } from '@/features/fitness/repo';
 import { useFitness, useFoodLogs, type FitnessData } from '@/features/fitness/useFitness';
 
 const MEALS: [Meal, string][] = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snack']];
@@ -38,6 +38,11 @@ export default function FoodScreen() {
     const common = foodsFor(fitness?.diet_preferences ?? []).map((f): Food => ({ ...f, value_source: 'estimate' }));
     return [...(custom ?? []), ...common].filter((f) => f.name.toLowerCase().includes(q)).slice(0, q ? 20 : 6);
   }, [search, custom, fitness]);
+  const { estimate, current, weights } = data;
+  // Only for the estimate. A number you chose yourself is never questioned.
+  const suggestion = fitness && estimate && current && !fitness.calorie_target
+    ? suggestCalories({ points: weights, foodDays: logs.map((l) => l.eaten_on), today, targets: estimate, kg: current.kg, floor: calorieFloor(fitness.sex), adjustment: fitness.calorie_adjustment ?? 0, reviewedOn: fitness.calorie_reviewed_on ?? null })
+    : null;
   const attempt = (p: Promise<void>, then?: () => void) =>
     void p.then(
       () => {
@@ -83,7 +88,19 @@ export default function FoodScreen() {
           <Button label={panel === 'targets' ? 'Close targets' : 'Change targets'} variant="ghost" onPress={() => setPanel(panel === 'targets' ? 'none' : 'targets')} />
         </View>
       </Card>
-      {panel === 'targets' && fitness ? <Targets data={data} done={() => setPanel('none')} /> : null}
+      {suggestion && suggestion.delta !== null ? (
+        <Card raised>
+          <View style={styles.gap}>
+            <AppText variant="heading">{suggestion.delta > 0 ? `Eat ${suggestion.delta} kcal more?` : `Try ${-suggestion.delta} kcal less?`}</AppText>
+            <AppText tone="secondary">{suggestion.reason}</AppText>
+            <View style={styles.row}>
+              <Button label="No, keep it" variant="secondary" onPress={() => attempt(reviewCalories(0))} style={styles.flex} />
+              <Button label="Yes" onPress={() => attempt(reviewCalories(suggestion.delta))} style={styles.flex} />
+            </View>
+          </View>
+        </Card>
+      ) : null}
+      {panel === 'targets' && fitness ? <Targets data={data} waiting={suggestion && suggestion.delta === null ? suggestion.waiting : null} done={() => setPanel('none')} /> : null}
       {error ? <AppText tone="danger">{error}</AppText> : null}
 
       <Card index={1} raised>
@@ -192,7 +209,7 @@ function OwnFood({ initialName, done }: { initialName: string; done: (f: Food) =
   );
 }
 
-function Targets({ data, done }: { data: FitnessData; done: () => void }) {
+function Targets({ data, waiting, done }: { data: FitnessData; waiting: string | null; done: () => void }) {
   const { fitness, estimate } = data;
   const [kcal, setKcal] = useState(String(data.calories ?? ''));
   const [protein, setProtein] = useState(String(data.protein ?? ''));
@@ -210,11 +227,18 @@ function Targets({ data, done }: { data: FitnessData; done: () => void }) {
     <Card>
       <View style={styles.gap}>
         <AppText variant="heading">Daily targets</AppText>
-        <AppText tone="secondary">
-          {estimate
-            ? `Estimate: ${estimate.calories} kcal and ${estimate.protein} g protein. About ${estimate.maintenance} kcal keeps your weight steady. ${estimate.reason}`
-            : 'No estimate. It needs your height, weight and date of birth, and is made for adults only.'}
-        </AppText>
+        {estimate ? (
+          <>
+            {estimate.cautions.map((c) => <AppText key={c} tone="warning">{c}</AppText>)}
+            <View>
+              <Row label="Keeps your weight steady" value={`${estimate.maintenance.toLocaleString('en-IN')} kcal`} />
+              <Row label="Estimate for your goal" detail={estimate.reason} value={`${estimate.calories.toLocaleString('en-IN')} kcal`} />
+              <Row label="Protein" detail={estimate.proteinReason} value={estimate.protein === null ? 'Ask a doctor' : `${estimate.protein} g`} last />
+            </View>
+            {estimate.goal === 'lose' ? <Choice label="Pace" options={[['gentle', 'Gentle'], ['moderate', 'Moderate']] as const} value={fitness!.deficit_pace ?? 'moderate'} onChange={(deficit_pace) => void saveFitness({ deficit_pace }).catch((e) => setError(message(e)))} /> : null}
+            <AppText variant="caption" tone="muted">The deficit is never above 500 kcal a day. The estimate can be off by 10% or more, and workouts are not added on top. {waiting}</AppText>
+          </>
+        ) : <AppText tone="secondary">No estimate. It needs your height, weight and date of birth, and is made for adults only.</AppText>}
         <TextField label="Calories" value={kcal} onChangeText={setKcal} keyboardType="number-pad" maxLength={4} />
         <TextField label="Protein (g)" value={protein} onChangeText={setProtein} keyboardType="number-pad" maxLength={3} />
         {error ? <AppText tone="danger">{error}</AppText> : null}

@@ -16,6 +16,9 @@ const PARTS: [Part, string, number, number][] = [
   ['waist_cm', 'Waist', 20, 300], ['chest_cm', 'Chest', 20, 300], ['hips_cm', 'Hips', 20, 300], ['arm_cm', 'Upper arm', 5, 100], ['thigh_cm', 'Thigh', 10, 150],
 ];
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const month = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+
 export default function WeightScreen() {
   const { weights, body, fitness, unit, today, current } = useFitness();
   const [weight, setWeight] = useState('');
@@ -124,10 +127,10 @@ export default function WeightScreen() {
               <ProgressBar progress={targetProgress(start, current.kg, target)} label="Progress to target" />
               <View>
                 {milestones(start, current.kg, target, today).map((m, i, list) => (
-                  <Row key={m.kg} label={show(m.kg)} value={m.reached ? 'Reached' : `${shortDate(m.by)} ${m.by.slice(0, 4)} or later`} last={i === list.length - 1} />
+                  <Row key={m.kg} label={show(m.kg)} value={m.reached ? 'Reached' : `${month(m.by)} to ${month(m.latest)}`} last={i === list.length - 1} />
                 ))}
               </View>
-              <AppText variant="caption" tone="muted">Dates assume a gradual pace of about {target < start ? '0.5%' : '0.25%'} of your weight a week. Slower is fine.</AppText>
+              <AppText variant="caption" tone="muted">A rough range, not a deadline. It runs from about {target < start ? '0.5%' : '0.25%'} of your weight a week to half that pace, because weight change slows down over time.</AppText>
             </>
           ) : (
             <AppText tone="secondary">{target ? 'Log your weight to see progress.' : 'No target weight set.'}</AppText>

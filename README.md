@@ -10,11 +10,11 @@ A private, single-user Android app that brings fitness, career and finances into
 
 | Area | What it does |
 |---|---|
-| **Workouts** | Rule-based plans from goals, equipment, time and level. Exercises that load a recorded injury are always left out |
+| **Workouts** | Rule-based plans that adapt to logged results, effort and time off. They use the weights you can really make and fit the chosen time, or say why not. Exercises that load a recorded injury are left out until a professional has cleared them |
 | **Active workout** | Sets, weights, rest timer, stopwatch, pause, swap and skip. Works in airplane mode and survives the app lock |
 | **How to** | Offline instructions for every exercise: position, steps, breathing, mistakes and safety |
 | **Steps** | Read-only step count from Android Health Connect. Missing data is shown as missing, never as zero |
-| **Body and food** | Weight trend, measurements, food log, calorie and protein estimates with safe lower limits |
+| **Body and food** | Weight trend, measurements, food log, calorie and protein estimates with safe limits, and small corrections from your own trend |
 | **Offline first** | Every entry is saved on the phone first and uploaded later. Failed uploads are kept and shown |
 | **Privacy** | Encrypted local database, fingerprint or PIN lock, hidden recent-apps preview, screenshot control |
 
@@ -131,7 +131,7 @@ More in [Local data security](docs/LOCAL_DATA_SECURITY.md) and [Environment vari
 | `main` | Stable branch. New work arrives here after its milestone is accepted |
 | `milestone/phase-2-fitness` | Development checkpoint for Phase 2 and fixes from device testing |
 
-At this first publication both branches point to the same commit, so `main` already includes Phase 2 before its device acceptance.
+Both branches started at the same commit, so `main` already includes the first version of Phase 2. Later work is on the milestone branch until it is accepted.
 
 ## Notes
 

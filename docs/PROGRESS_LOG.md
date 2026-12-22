@@ -163,3 +163,15 @@ All eight final device tests passed on the Samsung S23. New order: Fitness, Care
 - Home now shows today's workout and steps from the rows on the phone. Connection and sync details appear only when something needs attention; the full controls stay in Settings.
 - No new native module and no database change. A Metro reload is enough. The splash screen and app icon still have the old look; changing them needs a new build.
 - Phase 2 is still awaiting physical device acceptance. Phase 3 has not started.
+
+## 2026-12-22: Adaptive training (awaiting review)
+
+All 18 findings of `docs/FITNESS_AUDIT.md` are implemented. That document lists every rule, and whether it is evidence or an assumption.
+- **Planner:** level, days and sets follow your logged sessions. Easier versions, time off, a muscle-group split and tired days are handled. A session hits the agreed time range, or says why not and offers one that does.
+- **Equipment:** weights are calculated from your own handles, bar and plates. No rack is assumed. Large jumps are never prescribed.
+- **Effort and pain:** one optional question per exercise. Pain stops an exercise until you clear it.
+- **Food:** deficit at most 500 kcal, protein from an adjusted weight above BMI 25, and small corrections only from a real trend.
+- **Health check:** hard training waits for a doctor's clearance where an answer calls for it. Chest pain, fainting or unusual breathlessness stop all workouts until then. That is stricter than the audit proposed.
+- **Database:** two additive migrations. Run them **before** using the new version: `npx supabase db push --remote`.
+- No new native module. A Metro reload is enough.
+- Phase 2 is still awaiting physical device acceptance. Phase 3 has not started.

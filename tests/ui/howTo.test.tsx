@@ -36,7 +36,7 @@ const fitness: FitnessProfile = {
   split: 'auto', diet_preferences: [], daily_step_target: 8000, unit_system: 'metric', sex: null, activity_level: 'light', calorie_target: null, protein_target_g: null, setup_completed_at: 'x',
 };
 const T0 = Date.parse('2026-12-21T10:00:00Z');
-function useData(exercise: Exercise, logged = 0) {
+function setData(exercise: Exercise, logged = 0) {
   const workout = { id: 'w', title: 'Full body', status: 'in_progress', mode: 'home', started_at: new Date(T0).toISOString(), paused_at: null, paused_seconds: 0 } as unknown as Workout;
   const item = { id: 'i', workout_id: 'w', exercise_id: exercise.id, status: 'pending', order_index: 0, target_sets: 3, target_reps: '8-12', target_weight_kg: null, target_rest_seconds: 60, note: null } as unknown as WorkoutExercise;
   const sets = Array.from({ length: logged }, (_, n) => ({ id: `s${n}`, workout_exercise_id: 'i', set_number: n + 1, reps: 10, weight_kg: 5, duration_seconds: null })) as unknown as WorkoutSet[];
@@ -85,7 +85,7 @@ afterEach(() => {
 describe('How to, during a workout', () => {
   it('opens the full instructions for every exercise, offline', () => {
     for (const e of EXERCISES) {
-      useData(e);
+      setData(e);
       render(<SessionScreen key={e.id} />);
       expect(sheetOpen()).toBe(false);
       press(texts('How to')[0]); // the words themselves, where a thumb lands
@@ -98,7 +98,7 @@ describe('How to, during a workout', () => {
   });
 
   it('keeps typed values, sets, rest timer and workout time', () => {
-    useData(EXERCISES.find((e) => e.slug === 'goblet_squat')!, 1);
+    setData(EXERCISES.find((e) => e.slug === 'goblet_squat')!, 1);
     render(<SessionScreen />);
     type(input('Weight'), '7.5');
     type(input('Reps'), '11');
@@ -122,7 +122,7 @@ describe('How to, during a workout', () => {
   });
 
   it('keeps a running stopwatch, and the back button closes only the sheet', () => {
-    useData(EXERCISES.find((e) => e.slug === 'plank')!);
+    setData(EXERCISES.find((e) => e.slug === 'plank')!);
     render(<SessionScreen />);
     press(labelled('Start stopwatch'));
     const started = useSessionUi.getState().watchStartedAt;
@@ -140,7 +140,7 @@ describe('How to, during a workout', () => {
 });
 
 it('opens from the words "How to" on every line of a workout preview', () => {
-  useData(EXERCISES[0]!);
+  setData(EXERCISES[0]!);
   render(<PreviewScreen />);
   const count = texts('How to').length;
   expect(count).toBeGreaterThan(2);

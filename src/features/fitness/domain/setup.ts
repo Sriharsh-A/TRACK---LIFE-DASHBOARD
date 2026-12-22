@@ -1,7 +1,7 @@
 import { minHealthyWeight } from './body';
 import { ageOn, parseDate } from './dates';
-import type { FitnessProfile, Limitation, Profile, UnitSystem } from './types';
-import { cmToFeet, feetToCm, formatWeight, fromDisplayWeight, parseNumber, toDisplayWeight } from './units';
+import type { Ability, FitnessProfile, HealthFlag, Limitation, Plate, Profile, UnitSystem, WeightBasis } from './types';
+import { cmToFeet, feetToCm, formatWeight, fromDisplayWeight, parseNumber, toExactLoad, toDisplayWeight } from './units';
 
 /** What you type, exactly as typed. Turned into stored values only when a step is valid. */
 export interface SetupForm {
@@ -13,6 +13,11 @@ export interface SetupForm {
   weight: string;
   target: string;
   activity: FitnessProfile['activity_level'] | null;
+  /** null = not answered yet. */
+  health: HealthFlag[] | null;
+  /** The day you said a doctor cleared you. */
+  cleared: string | null;
+  ability: Ability;
   goals: FitnessProfile['goals'];
   level: FitnessProfile['fitness_level'];
   location: FitnessProfile['workout_location'];
@@ -22,13 +27,36 @@ export interface SetupForm {
   minutes: string;
   equipment: FitnessProfile['equipment'];
   dumbbells: string;
+  dumbbellCount: 1 | 2;
+  /** Empty adjustable handle and barbell. Left blank when you do not have or know it. */
+  handle: string;
+  barbell: string;
+  /** "2.5 x 4, 1.25 x 4": weight and how many you own. */
+  plates: string;
+  basis: WeightBasis | null;
   space: FitnessProfile['workout_space'];
   steps: string;
   diet: string[];
   limitations: Omit<Limitation, 'id' | 'active'>[];
 }
-export const STEPS = ['about', 'body', 'goals', 'training', 'equipment', 'lifestyle', 'limitations'] as const;
+export const STEPS = ['about', 'body', 'health', 'goals', 'ability', 'training', 'equipment', 'lifestyle', 'limitations'] as const;
 export type SetupStep = (typeof STEPS)[number];
+
+/** These need a doctor's word before TRACK plans hard training. */
+export const needsClearance = (flags: HealthFlag[]) => flags.some((f) => f !== 'eating_disorder');
+const plateText = (plates: Plate[], u: UnitSystem) => plates.map((p) => `${toExactLoad(p.kg, u)} x ${p.count}`).join(', ');
+
+/** null when something in the list cannot be read. */
+export function parsePlates(typed: string, unit: UnitSystem): Plate[] | null {
+  const out = new Map<number, number>();
+  for (const part of typed.split(/[;,\n]+/).map((x) => x.trim()).filter(Boolean)) {
+    const m = /^(\d+(?:\.\d+)?)\s*(?:kg|lb)?\s*[x×*]\s*(\d{1,2})$/i.exec(part);
+    const kg = m ? fromDisplayWeight(Number(m[1]), unit) : 0;
+    if (!m || kg <= 0 || kg > 50 || Number(m[2]) < 1) return null;
+    out.set(kg, (out.get(kg) ?? 0) + Number(m[2]));
+  }
+  return [...out].map(([kg, count]) => ({ kg, count })).sort((a, b) => b.kg - a.kg);
+}
 
 const text = (n: number | null | undefined) => (n == null ? '' : String(n));
 
@@ -40,9 +68,11 @@ export function initialForm(profile: Profile | null, f: FitnessProfile | null, w
     unit, day, month, year, country: profile?.country ?? '', sex: f?.sex ?? null,
     cm: text(f?.height_cm), feet: text(feet?.feet), inches: text(feet?.inches),
     weight: weightKg ? text(toDisplayWeight(weightKg, unit)) : '', target: f?.target_weight_kg ? text(toDisplayWeight(f.target_weight_kg, unit)) : '',
-    activity: f?.setup_completed_at ? f.activity_level : null, goals: f?.goals ?? [], level: f?.fitness_level ?? null, location: f?.workout_location ?? null,
+    activity: f?.setup_completed_at ? f.activity_level : null, health: f?.health_flags ?? null, cleared: f?.health_cleared_on ?? null, ability: f?.ability ?? {}, goals: f?.goals ?? [], level: f?.fitness_level ?? null, location: f?.workout_location ?? null,
     mode: f?.setup_completed_at ? f.training_mode : null, split: f?.split ?? 'auto', days: f?.workout_days ?? [], minutes: text(f?.preferred_minutes),
-    equipment: f?.equipment ?? [], dumbbells: (f?.dumbbell_weights_kg ?? []).map((w) => toDisplayWeight(w, unit)).join(', '), space: f?.workout_space ?? null,
+    equipment: f?.equipment ?? [], dumbbells: (f?.dumbbell_weights_kg ?? []).map((w) => toExactLoad(w, unit)).join(', '), dumbbellCount: f?.dumbbell_count === 1 ? 1 : 2,
+    handle: f?.dumbbell_handle_kg ? text(toExactLoad(f.dumbbell_handle_kg, unit)) : '', barbell: f?.barbell_kg ? text(toExactLoad(f.barbell_kg, unit)) : '',
+    plates: plateText(f?.plates ?? [], unit), basis: f?.dumbbell_basis ?? null, space: f?.workout_space ?? null,
     steps: f?.setup_completed_at ? text(f.daily_step_target) : '', diet: f?.diet_preferences ?? [], limitations: [],
   };
 }
@@ -50,14 +80,18 @@ export function initialForm(profile: Profile | null, f: FitnessProfile | null, w
 /** Change units and convert what is already typed. */
 export function switchUnit(f: SetupForm, unit: UnitSystem): SetupForm {
   if (unit === f.unit) return f;
-  const weight = (t: string) => {
+  const convert = (show: typeof toDisplayWeight) => (t: string) => {
     const n = parseNumber(t);
-    return n === null ? t : String(toDisplayWeight(fromDisplayWeight(n, f.unit), unit));
+    return n === null ? t : String(show(fromDisplayWeight(n, f.unit), unit));
   };
+  const weight = convert(toDisplayWeight);
+  const load = convert(toExactLoad);
+  const plates = parsePlates(f.plates, f.unit);
   const cm = heightOf(f);
   const feet = cm ? cmToFeet(cm) : null;
   return {
-    ...f, unit, weight: weight(f.weight), target: weight(f.target), dumbbells: f.dumbbells.split(/[,\s]+/).filter(Boolean).map(weight).join(', '),
+    ...f, unit, weight: weight(f.weight), target: weight(f.target), dumbbells: f.dumbbells.split(/[,\s]+/).filter(Boolean).map(load).join(', '),
+    handle: load(f.handle), barbell: load(f.barbell), plates: plates ? plateText(plates, unit) : f.plates,
     cm: text(cm), feet: text(feet?.feet), inches: text(feet?.inches),
   };
 }
@@ -103,6 +137,11 @@ export function readStep(step: SetupStep, f: SetupForm, today: string): StepResu
       if (!f.activity) return no('Choose how active your normal day is.');
       return ok({ weightKg: kg, fitness: { height_cm: height, target_weight_kg: target, activity_level: f.activity, unit_system: f.unit } });
     }
+    case 'health':
+      if (!f.health) return no('Choose what applies, or "None of these".');
+      return ok({ fitness: { health_flags: f.health, health_cleared_on: needsClearance(f.health) ? f.cleared : null } });
+    case 'ability':
+      return ok({ fitness: { ability: f.ability } });
     case 'goals':
       if (!f.goals.length) return no('Choose at least one goal.');
       if (!f.level) return no('Choose your experience.');
@@ -121,7 +160,19 @@ export function readStep(step: SetupStep, f: SetupForm, today: string): StepResu
       const weights = [...new Set(parts.map((n) => fromDisplayWeight(n!, f.unit)))].sort((a, b) => a - b);
       if (f.mode === 'dumbbell' && !f.equipment.includes('dumbbells')) return no('You chose dumbbell workouts, so select Dumbbells here.');
       if (!f.space) return no('Choose how much space you have.');
-      return ok({ fitness: { equipment: f.equipment, dumbbell_weights_kg: f.equipment.includes('dumbbells') ? weights : [], workout_space: f.space } });
+      const has = { db: f.equipment.includes('dumbbells'), bar: f.equipment.includes('barbell') };
+      const [handle, bar] = [f.handle, f.barbell].map((t) => (t.trim() ? parseNumber(t) : null));
+      const [handleKg, barKg] = [handle, bar].map((n) => (n == null ? null : fromDisplayWeight(n, f.unit)));
+      if (has.db && f.handle.trim() && (handleKg == null || handleKg <= 0 || handleKg > 20)) return no('Check the weight of the empty dumbbell handle.');
+      if (has.bar && f.barbell.trim() && (barKg == null || barKg < 1 || barKg > 50)) return no('Check the weight of the empty barbell.');
+      const plates = has.db || has.bar ? parsePlates(f.plates, f.unit) : [];
+      if (!plates) return no('List plates as weight x how many, for example 2.5 x 4, 1.25 x 4.');
+      return ok({
+        fitness: {
+          equipment: f.equipment, dumbbell_weights_kg: has.db ? weights : [], workout_space: f.space, dumbbell_count: f.dumbbellCount, dumbbell_handle_kg: has.db ? handleKg! : null,
+          barbell_kg: has.bar ? barKg! : null, plates, dumbbell_basis: has.db && f.dumbbellCount === 2 ? f.basis : null,
+        },
+      });
     }
     case 'lifestyle': {
       const steps = parseNumber(f.steps);

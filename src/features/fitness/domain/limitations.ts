@@ -32,16 +32,21 @@ export const BODY_AREAS: { id: string; label: string; avoid: StressTag[] }[] = [
 /**
  * All severities exclude, by design: a mild injury is still an injury. Tags for the body area are
  * added even if the stored row lacks them. A severe one also rules out impact and very hard effort.
+ * A movement comes back only when you confirmed that a professional cleared it, and only for that limitation.
  */
 export function avoidedTags(limitations: Limitation[]): Set<string> {
   const tags = new Set<string>();
   for (const l of limitations) {
     if (!l.active) continue;
-    l.avoid_tags.forEach((t) => tags.add(t));
-    BODY_AREAS.find((a) => a.id === l.body_area)?.avoid.forEach((t) => tags.add(t));
-    if (l.severity === 'severe') ['impact', 'high_exertion'].forEach((t) => tags.add(t));
+    const cleared = new Set(l.cleared_on ? l.cleared_tags : []);
+    blockedBy(l).forEach((t) => { if (!cleared.has(t)) tags.add(t); });
   }
   return tags;
+}
+/** Everything a limitation rules out before any clearance. */
+export function blockedBy(l: Pick<Limitation, 'body_area' | 'avoid_tags' | 'severity'>): string[] {
+  const area = BODY_AREAS.find((a) => a.id === l.body_area)?.avoid ?? [];
+  return [...new Set([...area, ...l.avoid_tags, ...(l.severity === 'severe' ? ['impact', 'high_exertion'] : [])])];
 }
 
 /** Free text cannot be interpreted safely, so "something else" must name what to avoid. */

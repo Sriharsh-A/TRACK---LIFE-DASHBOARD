@@ -1,14 +1,23 @@
 import { addDays, weekStart } from './dates';
-import type { Workout, WorkoutExercise, WorkoutSet } from './types';
+import { exerciseById } from './exercises';
+import { toEach } from './loads';
+import type { Feedback, Progression, WeightBasis, Workout, WorkoutExercise, WorkoutSet } from './types';
 
 export interface Performance {
   date: string;
   targetSets: number;
+  /** Weights are per dumbbell, however they were typed. */
   sets: { reps: number | null; weight: number | null; seconds: number | null }[];
+  /** The range asked for that day. */
+  target?: { low: number; high: number } | null;
+  /** How many more you could have done. null = not answered. */
+  repsLeft?: number | null;
+  feedback?: Feedback[];
+  progression?: Progression | null;
 }
 
-/** Past performances per exercise, newest first. Only finished workouts count. */
-export function performanceHistory(workouts: Workout[], items: WorkoutExercise[], sets: WorkoutSet[]): Map<string, Performance[]> {
+/** Past performances per exercise, newest first. Only finished workouts count. `basis`: how sets without their own mark were logged. */
+export function performanceHistory(workouts: Workout[], items: WorkoutExercise[], sets: WorkoutSet[], basis: WeightBasis | null = null): Map<string, Performance[]> {
   const done = new Map(workouts.filter((w) => w.status === 'completed').map((w) => [w.id, w]));
   const setsByItem = new Map<string, WorkoutSet[]>();
   for (const s of sets) setsByItem.set(s.workout_exercise_id, [...(setsByItem.get(s.workout_exercise_id) ?? []), s]);
@@ -20,7 +29,8 @@ export function performanceHistory(workouts: Workout[], items: WorkoutExercise[]
     const perf: Performance = {
       date: workout.completed_at ?? workout.planned_for ?? '',
       targetSets: item.target_sets ?? mine.length,
-      sets: [...mine].sort((a, b) => a.set_number - b.set_number).map((s) => ({ reps: s.reps, weight: s.weight_kg, seconds: s.duration_seconds })),
+      sets: [...mine].sort((a, b) => a.set_number - b.set_number).map((s) => ({ reps: s.reps, weight: s.weight_kg === null ? null : toEach(s.weight_kg, exerciseById.get(item.exercise_id), s.weight_basis ?? basis), seconds: s.duration_seconds })),
+      target: parseTarget(item.target_reps), repsLeft: item.reps_left ?? null, feedback: item.feedback ?? [], progression: item.progression ?? null,
     };
     out.set(item.exercise_id, [...(out.get(item.exercise_id) ?? []), perf]);
   }
@@ -45,19 +55,24 @@ export const clock = (seconds: number) => {
 export interface Summary {
   sets: number;
   exercises: number;
-  /** kg × reps over all sets that had a weight. */
+  /** kg × reps over all sets that had a weight. Two dumbbells count together. */
   volumeKg: number;
   /** Exercises where a heavier weight was used than ever before. Needs earlier data to compare. */
   bests: string[];
 }
 
-export function summarise(items: WorkoutExercise[], sets: WorkoutSet[], earlier: Map<string, Performance[]>): Summary {
+export function summarise(items: WorkoutExercise[], sets: WorkoutSet[], earlier: Map<string, Performance[]>, basis: WeightBasis | null = null): Summary {
   const byItem = new Map(items.map((i) => [i.id, i]));
   const mine = sets.filter((s) => byItem.has(s.workout_exercise_id));
   const top = new Map<string, number>();
+  let volume = 0;
   for (const s of mine) {
     const ex = byItem.get(s.workout_exercise_id)!.exercise_id;
-    if (s.weight_kg && s.reps) top.set(ex, Math.max(top.get(ex) ?? 0, s.weight_kg));
+    if (!s.weight_kg || !s.reps) continue;
+    const e = exerciseById.get(ex);
+    const each = toEach(s.weight_kg, e, s.weight_basis ?? basis);
+    top.set(ex, Math.max(top.get(ex) ?? 0, each));
+    volume += each * (e?.hands === 2 ? 2 : 1) * s.reps;
   }
   const bests = [...top].filter(([ex, kg]) => {
     const before = (earlier.get(ex) ?? []).flatMap((p) => p.sets.map((s) => s.weight ?? 0));
@@ -66,7 +81,7 @@ export function summarise(items: WorkoutExercise[], sets: WorkoutSet[], earlier:
   return {
     sets: mine.length,
     exercises: new Set(mine.map((s) => s.workout_exercise_id)).size,
-    volumeKg: Math.round(mine.reduce((t, s) => t + (s.weight_kg ?? 0) * (s.reps ?? 0), 0)),
+    volumeKg: Math.round(volume),
     bests: bests.map(([ex]) => ex),
   };
 }

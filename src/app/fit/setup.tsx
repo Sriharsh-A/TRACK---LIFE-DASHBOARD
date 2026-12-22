@@ -90,6 +90,7 @@ function Setup({ data, only }: { data: FitnessData; only: SetupStep | null }) {
           <Row label="Weight" value={`${form.weight} ${form.unit === 'metric' ? 'kg' : 'lb'}${form.target ? ` → ${form.target}` : ''}`} />
           <Row label="Goals" detail={form.goals.map((g) => labelOf(GOALS, g)).join(', ')} />
           <Row label="Workouts" detail={`${labelOf(MODES, form.mode)}, ${form.minutes} min, ${DAYS.filter(([d]) => form.days.includes(d)).map(([, l]) => l).join(' ')}`} />
+          <Row label="Health check" value={form.health?.length ? `${form.health.length} noted` : 'Nothing noted'} />
           <Row label="Limitations" value={form.limitations.length ? String(form.limitations.length) : 'None'} last />
           <AppText variant="caption" tone="muted">You can change all of this later. TRACK gives general fitness guidance, not medical advice. Stop if something hurts.</AppText>
         </Card>
