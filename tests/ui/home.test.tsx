@@ -9,6 +9,7 @@ const s = vi.hoisted(() => ({
   sync: {} as Record<string, unknown>,
   data: {} as Record<string, unknown>,
   steps: [] as unknown[],
+  career: {} as Record<string, unknown>,
   navigate: vi.fn(),
   push: vi.fn(),
 }));
@@ -28,6 +29,7 @@ vi.mock('@/stores/syncStore', () => ({ useSync: () => s.sync }));
 vi.mock('@/features/fitness/repo', () => ({ ensurePlan: vi.fn() }));
 vi.mock('@/features/fitness/stepsStore', () => ({ useSteps: (pick: (x: unknown) => unknown) => pick({ running: false }) }));
 vi.mock('@/features/fitness/useFitness', () => ({ useFitness: () => s.data, useStepRows: () => s.steps }));
+vi.mock('@/features/career/useCareer', () => ({ useCareer: () => s.career }));
 
 const { default: HomeScreen } = await import('@/app/(tabs)/index');
 
@@ -43,6 +45,7 @@ beforeEach(() => {
   s.sync = { online: true, running: false, pending: 0, failed: 0, lastSyncAt: Date.now(), lastError: null, refreshCounts: async () => undefined, syncNow: vi.fn(), retryFailed: vi.fn() };
   s.data = { loading: false, error: null, today: '2026-12-22', fitness: { setup_completed_at: 'x', daily_step_target: 8000 }, limitations: [], history: new Map(), workouts: [], running: null, profile: null };
   s.steps = [];
+  s.career = { loading: false, error: null, career: null };
   host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
 });
@@ -78,7 +81,16 @@ it('never invents steps, and does not offer modules that do not exist', () => {
   show();
   expect(button('Steps today: no data')).toBeTruthy();
   expect(host.textContent).toContain('Not built yet');
-  expect(button('Career')).toBeNull();
   expect(button('Finances')).toBeNull();
   expect(button('Fitness')).toBeTruthy();
+});
+
+it('says what is left for Career today, and that it is not set up before that', () => {
+  show();
+  expect(host.textContent).toContain('Not set up yet');
+  s.career = { loading: false, error: null, career: { plan: { tasks: [{ done: true }, { done: false }] } } };
+  show();
+  expect(host.textContent).toContain('1 of 2 done today');
+  act(() => button('Career')!.click());
+  expect(s.navigate).toHaveBeenCalledWith('/career');
 });

@@ -7,13 +7,19 @@ Status: **approved 2026-12-10**, with the changes below. Detailed history is in 
 | Phase | Status |
 |---|---|
 | 1 Foundation | **Accepted 2026-12-21**: all device tests passed on the Samsung S23 |
-| 2 Fitness | Code-complete 2026-12-21. **Awaiting physical device acceptance** (SETUP.md §8) |
-| 3 Career | Starts after you approve Fitness |
+| 2 Fitness | Code-complete. Accepted for continued development 2026-12-22. **Physical device tests outstanding** (SETUP.md §8) |
+| 3 Career | Code-complete 2026-12-22. **Awaiting physical device acceptance** (SETUP.md §10) |
 | 4 Finances | Needs the encryption confirmed on the phone (part of the Phase 2 tests) |
 | 5 Unified Home dashboard | |
 | 6 AI coach | |
 | 7 Notifications and polish | |
 | 8 Standalone release | |
+
+## Approved changes (2026-12-22)
+
+- Career comes before the open Fitness device tests are finished. Those tests stay open and are not counted as passed.
+- Career plans with fixed rules on the phone, without an AI service. The rules are in [CAREER.md](CAREER.md).
+- Resumes are saved as links to your file. An upload would need a new native module and a new build.
 
 ## Approved changes (2026-12-21)
 
@@ -232,7 +238,7 @@ The Claude call happens **only** inside the Edge Function using the official `@a
 |---|---|---|---|
 | 1 | **Foundation** (accepted) | App shell, design system, sign-in and app lock, schema with RLS, offline cache and outbox | Device tests passed |
 | 2 | **Fitness** | Encrypted local database, protected previews, onboarding, dashboard, planner, active workout, Health Connect steps, weight and body, food | Real steps from your phone; a workout completed in airplane mode and synced later |
-| 3 | **Career** | Skills, roadmap, daily schedule, module detail with exercise and assignment, assessments, streaks, projects, resume uploads, application tracker, milestone countdowns | You can run your study day from TRACK |
+| 3 | **Career** | Skills, roadmap, daily schedule, module detail with exercise and assignment, assessments, streaks, projects, resume versions, application tracker, milestone countdowns | You can run your study day from TRACK |
 | 4 | **Finances** | Quick-add, transactions, categories, budgets, CSV/XLSX import with mapping, preview and duplicate detection, categorization rules, spending alerts, charts | Import a real statement, with duplicates rejected on re-import |
 | 5 | **Unified Home dashboard** | Daily progress across fitness, career and finances, upcoming deadlines, daily check-in | Home reflects real rows; works offline |
 | 6 | **AI coach** | Edge functions, facts builder, daily briefing, weekly review, recovery plans, dismiss / adjust feedback | Briefing cites only real facts; key never in the app bundle |

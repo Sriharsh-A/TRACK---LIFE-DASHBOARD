@@ -13,6 +13,8 @@ import { useAuth } from './authStore';
 export const PULL_TABLES = [
   'profiles', 'fitness_profiles', 'physical_limitations', 'workouts', 'workout_exercises', 'workout_sets',
   'daily_activity', 'body_metrics', 'custom_foods', 'food_logs',
+  'career_profiles', 'career_goals', 'skills', 'learning_modules', 'skill_assessments', 'study_tasks', 'study_days', 'study_sessions',
+  'revision_cards', 'projects', 'resumes', 'certifications', 'applications', 'interviews', 'interview_answers',
 ] as const;
 
 function pullFromServer(): Promise<boolean> {

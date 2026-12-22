@@ -59,7 +59,8 @@
     "test": "vitest run",
     "doctor": "expo-doctor",
     "bundle:check": "expo export --platform android --output-dir .bundle-check",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "links": "node scripts/check-links.mts"
   },
   "private": true
 }

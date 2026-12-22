@@ -56,6 +56,12 @@ describe('coalesce', () => {
 });
 
 describe('toUnits', () => {
+  it('never sends rows with different columns together, so server defaults cannot overwrite saved values', () => {
+    const insert = (seq: number, id: string, payload: Record<string, unknown>) => ({ seq, table: 'skills', rowId: id, op: 'insert', payload: { id, ...payload }, attempts: 0 }) as OutboxItem;
+    const units = toUnits([insert(1, 'a', { name: 'A', level: 2 }), insert(2, 'b', { level: 1, name: 'B' }), insert(3, 'c', { name: 'C' })]);
+    expect(units.map((u) => u.rows.map((r) => r.rowId))).toEqual([['a', 'b'], ['c']]);
+  });
+
   it('batches consecutive inserts per table but keeps table order', () => {
     const units = toUnits([
       item(1, 'workouts', 'w1', 'insert', {}),

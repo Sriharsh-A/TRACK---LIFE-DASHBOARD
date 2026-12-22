@@ -18,6 +18,8 @@ interface ScreenProps {
   withTabBar?: boolean;
   /** Show a back button and leave out the tab bar space. */
   back?: boolean;
+  /** Where the back button goes when there is no screen to go back to. */
+  home?: '/fitness' | '/career';
   /** Fixed above the scrolling content. Replaces the back button, so it must offer a way back. */
   top?: ReactNode;
   /** Fixed below the scrolling content, e.g. the main action. */
@@ -28,7 +30,7 @@ interface ScreenProps {
   onRefresh?: () => void;
 }
 
-export function Screen({ title, eyebrow, quiet, children, top, back = false, withTabBar = !back, footer, overlay, refreshing, onRefresh }: ScreenProps) {
+export function Screen({ title, eyebrow, quiet, children, top, back = false, home = '/fitness', withTabBar = !back, footer, overlay, refreshing, onRefresh }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottom = footer ? spacing.xl : contentBottomPadding(insets.bottom, withTabBar);
   const scroll = (
@@ -49,7 +51,7 @@ export function Screen({ title, eyebrow, quiet, children, top, back = false, wit
       }
     >
       {back && !top ? (
-        <IconButton icon="back" tone="plain" label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/fitness'))} style={styles.back} />
+        <IconButton icon="back" tone="plain" label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace(home))} style={styles.back} />
       ) : null}
       {title ? (
         <View style={styles.header}>

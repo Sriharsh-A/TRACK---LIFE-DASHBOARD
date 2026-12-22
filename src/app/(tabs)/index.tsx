@@ -9,6 +9,7 @@ import { weekdayName } from '@/features/fitness/domain/dates';
 import { useSteps } from '@/features/fitness/stepsStore';
 import { useFitness } from '@/features/fitness/useFitness';
 import { useFitnessRefresh, useToday } from '@/features/fitness/useToday';
+import { useCareer } from '@/features/career/useCareer';
 import { ConnectionNotice } from '@/features/home/ConnectionNotice';
 import { formatDay, greetingFor } from '@/features/home/greeting';
 import { SyncStatusCard, relative } from '@/features/settings/SyncStatusCard';
@@ -37,6 +38,9 @@ export default function HomeScreen() {
   const { refresh, planError } = useFitnessRefresh(ready);
   const reading = useSteps((s) => s.running);
   const today = useToday(data);
+  const { career, loading, error: careerError } = useCareer();
+  const tasks = career?.plan.tasks ?? [];
+  const careerState = career ? (tasks.length ? `${tasks.filter((t) => t.done).length} of ${tasks.length} done today` : 'Nothing planned today') : loading ? '' : careerError ? 'Could not be read' : 'Not set up yet';
   const name = profile.data?.display_name ?? data.profile?.display_name;
   const goal = data.fitness?.daily_step_target ?? 0;
   const syncNeedsYou = !sync.online || !verified || sync.failed > 0 || sync.pending > 0 || !!sync.lastError;
@@ -70,7 +74,7 @@ export default function HomeScreen() {
 
       <View style={styles.index}>
         <Pillar name="Fitness" state={ready ? (today.week.planned ? `${today.week.done} of ${today.week.planned} this week` : 'No workouts planned') : 'Not set up yet'} onPress={() => router.navigate('/fitness')} />
-        <Pillar name="Career" state="Not built yet" />
+        <Pillar name="Career" state={careerState} onPress={() => router.navigate('/career')} />
         <Pillar name="Finances" state="Not built yet" />
       </View>
 

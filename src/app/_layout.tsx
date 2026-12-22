@@ -107,6 +107,7 @@ export default function RootLayout() {
               <Stack.Protected guard={access === 'app'}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="fit" />
+                <Stack.Screen name="work" />
               </Stack.Protected>
             </Stack>
           )}

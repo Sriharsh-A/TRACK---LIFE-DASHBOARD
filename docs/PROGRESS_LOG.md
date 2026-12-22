@@ -175,3 +175,15 @@ All 18 findings of `docs/FITNESS_AUDIT.md` are implemented. That document lists 
 - **Database:** two additive migrations. Run them **before** using the new version: `npx supabase db push --remote`.
 - No new native module. A Metro reload is enough.
 - Phase 2 is still awaiting physical device acceptance. Phase 3 has not started.
+
+## 2026-12-22: Phase 3 (Career): code complete, awaiting device verification
+
+Fitness was accepted for continued development. Its device tests are still outstanding.
+- **Setup:** target dates, hours for each weekday, skill levels and the start of applying. Nothing personal is in the code.
+- **Plan:** 50 modules, daily tasks with an exercise, a result and criteria. Rules and chosen values are in `docs/CAREER.md`.
+- **Also built:** portfolio projects, study timer, spaced reviews and own cards, applications, interview practice, resume versions, certificates, progress. Home shows today's Career tasks.
+- **Links:** all 88 opened on 2026-12-22 (`npm run links`).
+- **Fixed on the way:** the sync engine sent new rows with different columns together, and the server then filled the missing ones with defaults. That could have overwritten saved values. Rows are now sent together only when their columns match.
+- **Database:** one additive migration, tested on a database with older rows. Run it **before** using the new version: `npx supabase db push --remote`.
+- No new native module. A Metro reload is enough.
+- Not tested on a phone yet. Finances has not started.

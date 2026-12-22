@@ -2,7 +2,7 @@
 
 A private, single-user Android app that brings fitness, career and finances into one place. It works offline, encrypts its data on the phone and never shows invented numbers.
 
-> **Status: Phase 2 (Fitness) is code-complete and awaiting physical device acceptance.** Phase 1 is accepted on a Samsung S23. Career, Finances, the full Home dashboard and the AI coach are not built yet; the app says so on their screens.
+> **Status: Phase 3 (Career) is code-complete and awaiting physical device acceptance.** Phase 1 is accepted on a Samsung S23. Phase 2 (Fitness) is accepted for continued development, but its device tests are still outstanding. Finances, the full Home dashboard and the AI coach are not built yet; the app says so on their screens.
 
 ## Features
 
@@ -15,12 +15,15 @@ A private, single-user Android app that brings fitness, career and finances into
 | **How to** | Offline instructions for every exercise: position, steps, breathing, mistakes and safety |
 | **Steps** | Read-only step count from Android Health Connect. Missing data is shown as missing, never as zero |
 | **Body and food** | Weight trend, measurements, food log, calorie and protein estimates with safe limits, and small corrections from your own trend |
+| **Career plan** | Preparation for a first data analyst job: 50 modules from Excel, SQL and Power BI to Python and statistics. Daily tasks fit your hours and dates, adapt to your results, and TRACK says when a date is not realistic |
+| **Portfolio and proof** | Four guided projects with public data, exercises with criteria, checks and spaced reviews. Studied and proven are counted apart |
+| **Job search** | Applications, follow-ups, interviews, practice questions, resume versions, certificates and honest numbers |
 | **Offline first** | Every entry is saved on the phone first and uploaded later. Failed uploads are kept and shown |
 | **Privacy** | Encrypted local database, fingerprint or PIN lock, hidden recent-apps preview, screenshot control |
 
 ### Planned
 
-Career roadmap and application tracker, statement import and budgets, one Home view across all areas, a server-side AI coach, and notifications. See the [roadmap](#roadmap).
+Statement import and budgets, one Home view across all areas, a server-side AI coach, and notifications. See the [roadmap](#roadmap).
 
 ## Technology
 
@@ -51,7 +54,7 @@ flowchart TD
 
 ```text
 src/app/           Screens and navigation
-src/features/      Fitness, home and settings logic
+src/features/      Fitness, career, home and settings logic
 src/data/          Local database, sync, authentication
 src/integrations/  Health Connect, biometrics, screen privacy
 src/ui/            Design system
@@ -99,6 +102,7 @@ The [setup guide](docs/SETUP.md) has the details and the phone test checklists.
 npm test
 npm run typecheck
 npm run lint
+npm run links   # tests every learning link, needs internet
 ```
 
 ## Security
@@ -116,8 +120,8 @@ More in [Local data security](docs/LOCAL_DATA_SECURITY.md) and [Environment vari
 | Phase | Module | Status |
 |---|---|---|
 | 1 | Foundation | Accepted on device |
-| 2 | Fitness | **Code-complete, awaiting physical device acceptance** |
-| 3 | Career | Not started. Begins after Phase 2 is accepted |
+| 2 | Fitness | Accepted for continued development. Device tests outstanding |
+| 3 | Career | **Code-complete, awaiting physical device acceptance** |
 | 4 | Finances | Not started |
 | 5 | Unified Home dashboard | Not started |
 | 6 | AI coach (server-side) | Not started |
@@ -130,9 +134,10 @@ More in [Local data security](docs/LOCAL_DATA_SECURITY.md) and [Environment vari
 |---|---|
 | `main` | Stable branch. New work arrives here after its milestone is accepted |
 | `milestone/phase-2-fitness` | Development checkpoint for Phase 2 and fixes from device testing |
+| `milestone/phase-3-career` | Career. Continues from the last Phase 2 commit |
 
-Both branches started at the same commit, so `main` already includes the first version of Phase 2. Later work is on the milestone branch until it is accepted.
+`main` already includes the first version of Phase 2. Later work stays on the milestone branches until it is accepted.
 
 ## Notes
 
-Fitness, calorie and exercise content is general information, not medical advice.
+Fitness, calorie and exercise content is general information, not medical advice. The career plan prepares you; it does not promise a job. Its rules and limits are in [Career](docs/CAREER.md).

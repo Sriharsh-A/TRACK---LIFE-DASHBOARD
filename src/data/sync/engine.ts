@@ -76,12 +76,18 @@ export function coalesce(items: OutboxItem[]): { table: string; op: OutboxOp; ro
   return order.map((k) => byRow.get(k)!);
 }
 
-/** Group consecutive inserts into the same table into one request; updates go one by one. */
+const columnsOf = (payload: Record<string, unknown>) => Object.keys(payload).sort().join();
+
+/**
+ * Group consecutive inserts into the same table into one request; updates go one by one.
+ * Only rows with the same columns share a request: the server fills missing columns with
+ * their defaults, which would overwrite saved values of a row that already exists.
+ */
 export function toUnits(items: OutboxItem[]): Unit[] {
   const units: Unit[] = [];
   for (const row of coalesce(items)) {
     const last = units[units.length - 1];
-    if (row.op === 'insert' && last && last.op === 'insert' && last.table === row.table) {
+    if (row.op === 'insert' && last && last.op === 'insert' && last.table === row.table && columnsOf(last.rows[0]!.payload) === columnsOf(row.payload)) {
       last.rows.push({ rowId: row.rowId, payload: row.payload, seqs: row.seqs });
       last.seqs.push(...row.seqs);
       last.maxAttempts = Math.max(last.maxAttempts, row.attempts);

@@ -260,7 +260,49 @@ npm run typecheck
 npx expo lint
 ```
 
-`npm test` runs the real migrations in an embedded Postgres and checks that the anonymous role has no access, that a second identity can't read or write your data, that the integrity constraints and the offline sync engine behave as expected, that sign-out works online and offline, that offline start-up, expired logins and revoked sessions are handled safely, that the local database is encrypted, that every exercise has complete instructions which open from each How to button without disturbing the workout, that screenshots are refused where they must be, that the workout planner, body, food and step rules are right, and that none of the 18 findings in `docs/FITNESS_AUDIT.md` can return.
+`npm test` runs the real migrations in an embedded Postgres and checks that the anonymous role has no access, that a second identity can't read or write your data, that the integrity constraints and the offline sync engine behave as expected, that sign-out works online and offline, that offline start-up, expired logins and revoked sessions are handled safely, that the local database is encrypted, that every exercise has complete instructions which open from each How to button without disturbing the workout, that screenshots are refused where they must be, that the workout planner, body, food and step rules are right, and that none of the 18 findings in `docs/FITNESS_AUDIT.md` can return. For Career it checks every planned task and quiz, the planning rules, real entries through the real screens, and the migration on a database with older rows.
+
+## 10. Update and test Phase 3 (Career)
+
+**Update.** Run the migration first. Without it, Career entries stay on the phone and TRACK reports a sync problem. It only adds tables and columns.
+
+```powershell
+npx supabase db push --remote
+```
+
+Then restart the server and reload TRACK. No new build is needed.
+
+```powershell
+npm start
+```
+
+**Checklist (Samsung S23).** The Phase 2 tests in section 8 are still open and are not replaced by these.
+
+| # | Test | Expected |
+|---|---|---|
+| 1 | Open Fitness and its history after the update | Everything is as before |
+| 2 | Career → Set up career. Press Next with no date | TRACK asks for at least one date |
+| 3 | Finish the four steps with your own dates and hours | The countdown and today's tasks appear and fit your hours |
+| 4 | Plan → Target dates: enter a date two weeks away | TRACK says it does not fit and what it would take. Your days are not overloaded. Set your real date again |
+| 5 | Roadmap → a skill you know → skill test | Modules you know are skipped, the others stay |
+| 6 | **Airplane mode on.** Open a task, start the timer, switch apps for a minute | The time is right when you return |
+| 7 | Force-close TRACK while the timer runs, open it again | The timer still counts |
+| 8 | Press Finish without ticking the criteria | Refused. After ticking and entering minutes it is saved |
+| 9 | Take a check with one mistake, then one with several | First passed. Then the weak points come back in the plan |
+| 10 | A task → Not today | It leaves today and returns from tomorrow |
+| 11 | Plan → change today's minutes | Today's tasks change to fit |
+| 12 | Material → open a link (online) | It opens in your browser. Returning asks for the lock only after 1 minute |
+| 13 | Projects → add one you already finished | It counts, without starting again |
+| 14 | Review → add a card, then review it | It returns on a later day |
+| 15 | Applications → add a job, set it to Applied, add an interview in two days | The day is stamped, and preparation appears in today's plan |
+| 16 | Interviews → Next question, answer aloud, mark it | The count for today goes up |
+| 17 | Resume → add a version with a link, tick the checklist, open the file | All of it is kept, and the file opens |
+| 18 | Progress | Hours, checks and applications match what you did |
+| 19 | Airplane mode off, wait a moment | Settings: 0 waiting, 0 failed |
+| 20 | Sign out, sign in | Your career plan is back, and setup is not asked again |
+| 21 | Home | Career shows how many of today's tasks are done |
+| 22 | Large system text, and the Back button on every Career screen | Nothing is cut off. Back never closes TRACK by surprise |
+| 23 | Next day | New tasks. What you did not finish has moved forward |
 
 ## Later phases (not needed yet)
 

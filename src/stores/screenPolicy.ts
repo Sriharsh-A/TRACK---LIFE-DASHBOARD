@@ -1,7 +1,7 @@
 import type { Access } from './access';
 
 /** Screens you may screenshot when the Settings switch is on. Anything not listed is always private. */
-const SHAREABLE = new Set(['index', 'fitness', 'fit', 'career', 'settings']);
+const SHAREABLE = new Set(['index', 'fitness', 'fit', 'career', 'work', 'settings']);
 
 /** Is the screen on display always private? True for sign-in, unlock, Finances and any screen nobody has judged yet. */
 export function alwaysPrivate(access: Access, segments: readonly string[]): boolean {
