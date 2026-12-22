@@ -29,9 +29,9 @@ interface IconProps {
   strokeWidth?: number;
 }
 
-/** Hand-drawn line icons so the set stays visually consistent with the chrome style. */
-export function Icon({ name, size = 24, color, strokeWidth = 1.8 }: IconProps) {
-  const common = { stroke: color, strokeWidth, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+/** One hand-drawn set: same grid, same line weight, square ends. An icon always names an action or a place. */
+export function Icon({ name, size = 24, color, strokeWidth = 1.75 }: IconProps) {
+  const common = { stroke: color, strokeWidth, fill: 'none', strokeLinecap: 'square' as const, strokeLinejoin: 'miter' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name in LINES ? <Path d={LINES[name as keyof typeof LINES]} {...common} /> : null}
@@ -49,7 +49,7 @@ export function Icon({ name, size = 24, color, strokeWidth = 1.8 }: IconProps) {
       )}
       {name === 'finances' && (
         <>
-          <Rect x="3" y="6" width="18" height="13" rx="3" {...common} />
+          <Rect x="3" y="6" width="18" height="13" rx="1.5" {...common} />
           <Path d="M3 10h18" {...common} />
           <Circle cx="16.5" cy="14.5" r="1.5" {...common} />
         </>

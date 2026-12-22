@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText, Button, GlassCard, TextField, colors, spacing } from '@/ui';
+import { AppText, Button, Card, TextField, colors, spacing } from '@/ui';
 import { useAuth } from '@/stores/authStore';
 import { useLock } from '@/stores/lockStore';
 
@@ -34,7 +34,7 @@ export default function SignInScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.container, { paddingTop: insets.top + spacing.xxxl, paddingBottom: insets.bottom + spacing.xl }]}>
         <View style={styles.brand}>
-          <AppText variant="label" tone="electric">
+          <AppText variant="label" tone="accent">
             PERSONAL LIFE DASHBOARD
           </AppText>
           <AppText variant="display" style={styles.wordmark}>
@@ -43,7 +43,7 @@ export default function SignInScreen() {
           <AppText tone="secondary">Fitness · Finances · Career</AppText>
         </View>
 
-        <GlassCard style={styles.card}>
+        <Card style={styles.card}>
           <View style={styles.form}>
             {notice ? <AppText tone="secondary">{notice}</AppText> : null}
             <TextField
@@ -71,7 +71,7 @@ export default function SignInScreen() {
             />
             <Button label="Sign in" onPress={submit} loading={busy} />
           </View>
-        </GlassCard>
+        </Card>
 
         <AppText variant="caption" tone="muted" align="center">
           Private single-user app. New accounts cannot be created.
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: { flex: 1, paddingHorizontal: spacing.lg, justifyContent: 'space-between' },
   brand: { gap: spacing.xs },
-  wordmark: { fontSize: 48, lineHeight: 54, letterSpacing: 6, color: colors.chrome },
+  wordmark: { fontSize: 48, lineHeight: 54, letterSpacing: 6, color: colors.textPrimary },
   card: { marginVertical: spacing.xl },
   form: { gap: spacing.lg },
 });

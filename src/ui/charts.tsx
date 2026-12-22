@@ -8,7 +8,7 @@ import { colors, spacing } from './theme';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const HEIGHT = 180;
 const PAD = 14;
-const GRID = 'rgba(201,212,226,0.09)';
+const GRID = colors.line;
 
 /** Touch or drag anywhere on the plot to read the nearest value. */
 function useTouch(count: number, indexAt: (x: number) => number) {
@@ -58,17 +58,17 @@ export function TrendChart({ points, format, target, summary }: { points: TrendP
   return (
     <View style={styles.gap}>
       <View style={styles.readout}>
-        <AppText variant="bodyStrong">{p ? format(p.y) : ''}</AppText>
+        <AppText variant="title">{p ? format(p.y) : ''}</AppText>
         <AppText variant="caption" tone="secondary">{p?.label}</AppText>
       </View>
       <View style={styles.plot} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityRole="image" accessibilityLabel={summary} {...handlers}>
         {width > 0 && at.length > 0 ? (
           <Svg width={width} height={HEIGHT} pointerEvents="none">
             {[max, (min + max) / 2, min].map((y, i) => <Line key={i} x1={0} x2={width} y1={py(y)} y2={py(y)} stroke={GRID} strokeWidth={1} />)}
-            {showTarget ? <Line x1={0} x2={width} y1={py(target.y)} y2={py(target.y)} stroke={colors.chrome} strokeWidth={1} strokeDasharray="4 5" /> : null}
-            {picked !== null ? <Line x1={at[shown]![0]} x2={at[shown]![0]} y1={0} y2={HEIGHT} stroke="rgba(201,212,226,0.25)" strokeWidth={1} /> : null}
-            <AnimatedPath d={line} stroke={colors.electric} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={length} animatedProps={animated} />
-            <Circle cx={at[shown]![0]} cy={at[shown]![1]} r={5} fill={colors.electric} stroke={colors.background} strokeWidth={2} />
+            {showTarget ? <Line x1={0} x2={width} y1={py(target.y)} y2={py(target.y)} stroke={colors.textSecondary} strokeWidth={1} strokeDasharray="4 5" /> : null}
+            {picked !== null ? <Line x1={at[shown]![0]} x2={at[shown]![0]} y1={0} y2={HEIGHT} stroke={colors.lineStrong} strokeWidth={1} /> : null}
+            <AnimatedPath d={line} stroke={colors.textPrimary} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={length} animatedProps={animated} />
+            <Circle cx={at[shown]![0]} cy={at[shown]![1]} r={5} fill={colors.accent} stroke={colors.background} strokeWidth={2} />
           </Svg>
         ) : null}
       </View>
@@ -78,6 +78,24 @@ export function TrendChart({ points, format, target, summary }: { points: TrendP
         <AppText variant="caption" tone="muted">{points[points.length - 1]?.label}</AppText>
       </View>
       {target ? <AppText variant="caption" tone="secondary">{showTarget ? `Dashed line: ${target.label}` : `${target.label} is outside this chart.`}</AppText> : null}
+    </View>
+  );
+}
+
+/** A line without axes, beside the number it explains. White line, lime end: that is now. */
+export function Sparkline({ values, height = 56, summary }: { values: number[]; height?: number; summary: string }) {
+  const [width, setWidth] = useState(0);
+  const [min, max] = [Math.min(...values), Math.max(...values)];
+  const at = values.map((v, i) => [6 + (i / Math.max(1, values.length - 1)) * (width - 12), max === min ? height / 2 : 6 + (1 - (v - min) / (max - min)) * (height - 12)] as const);
+  const end = at[at.length - 1];
+  return (
+    <View style={{ height }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityRole="image" accessibilityLabel={summary}>
+      {width > 0 && end ? (
+        <Svg width={width} height={height}>
+          <Path d={at.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')} stroke={colors.textPrimary} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          <Circle cx={end[0]} cy={end[1]} r={4.5} fill={colors.accent} stroke={colors.background} strokeWidth={2} />
+        </Svg>
+      ) : null}
     </View>
   );
 }
@@ -102,7 +120,7 @@ export function BarChart({ bars, goal, format, summary }: { bars: Bar[]; goal: n
   return (
     <View style={styles.gap}>
       <View style={styles.readout}>
-        <AppText variant="bodyStrong">{b ? (b.y === null ? 'No data' : format(b.y)) : ''}</AppText>
+        <AppText variant="title">{b ? (b.y === null ? 'No data' : format(b.y)) : ''}</AppText>
         <AppText variant="caption" tone="secondary">{b?.label}</AppText>
       </View>
       <View style={styles.plot} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityRole="image" accessibilityLabel={summary} {...handlers}>
@@ -112,14 +130,14 @@ export function BarChart({ bars, goal, format, summary }: { bars: Bar[]; goal: n
             {bars.map((bar, i) => {
               if (!bar.y) return null;
               const height = Math.max(2, h(bar.y));
-              return <Rect key={bar.label} x={i * slot + (slot - w) / 2} y={base - height} width={w} height={height} rx={Math.min(4, height / 2)} fill={colors.electric} opacity={i === shown ? 1 : 0.5} />;
+              return <Rect key={bar.label} x={i * slot + (slot - w) / 2} y={base - height} width={w} height={height} rx={Math.min(2, height / 2)} fill={bar.y >= goal ? colors.accent : colors.textPrimary} opacity={i === shown ? 1 : 0.55} />;
             })}
-            <Line x1={0} x2={width} y1={base - h(goal)} y2={base - h(goal)} stroke={colors.chrome} strokeWidth={1} strokeDasharray="4 5" />
+            <Line x1={0} x2={width} y1={base - h(goal)} y2={base - h(goal)} stroke={colors.textSecondary} strokeWidth={1} strokeDasharray="4 5" />
           </Svg>
         ) : null}
       </View>
       <View style={styles.labels}>{bars.map((bar) => <AppText key={bar.label} variant="caption" tone="muted" align="center" style={styles.flex} numberOfLines={1}>{bar.short}</AppText>)}</View>
-      <AppText variant="caption" tone="secondary">Dashed line: goal of {format(goal)}</AppText>
+      <AppText variant="caption" tone="secondary">Dashed line: goal of {format(goal)}. Lime: goal reached.</AppText>
     </View>
   );
 }

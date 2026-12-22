@@ -13,13 +13,13 @@ export function TextField({ label, error, style, onFocus, onBlur, ref, ...rest }
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.wrap}>
-      <AppText variant="label" tone="secondary" style={styles.label}>
+      <AppText variant="label" tone="secondary">
         {label}
       </AppText>
       <TextInput
         ref={ref}
         placeholderTextColor={colors.textMuted}
-        selectionColor={colors.electric}
+        selectionColor={colors.accent}
         accessibilityLabel={label}
         {...rest}
         onFocus={(e) => {
@@ -33,7 +33,7 @@ export function TextField({ label, error, style, onFocus, onBlur, ref, ...rest }
         style={[styles.input, focused && styles.focused, !!error && styles.errored, style]}
       />
       {error ? (
-        <AppText variant="caption" tone="danger" style={styles.error}>
+        <AppText variant="caption" tone="danger">
           {error}
         </AppText>
       ) : null}
@@ -42,19 +42,17 @@ export function TextField({ label, error, style, onFocus, onBlur, ref, ...rest }
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.xs },
-  label: { marginLeft: spacing.xs },
+  wrap: { gap: spacing.sm },
   input: {
     ...type.body,
     color: colors.textPrimary,
-    minHeight: 52,
+    minHeight: 56,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     backgroundColor: colors.inputFill,
     borderWidth: 1,
-    borderColor: colors.glassBorder,
+    borderColor: colors.lineStrong,
   },
-  focused: { borderColor: 'rgba(86, 180, 255, 0.55)' },
-  errored: { borderColor: 'rgba(255, 92, 112, 0.6)' },
-  error: { marginLeft: spacing.xs },
+  focused: { borderColor: colors.textPrimary },
+  errored: { borderColor: colors.danger },
 });

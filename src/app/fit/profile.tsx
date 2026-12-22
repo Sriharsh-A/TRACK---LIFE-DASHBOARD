@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
-import { AppText, GlassCard, Icon, Row, Screen, colors } from '@/ui';
+import { AppText, Card, Icon, Row, Screen, colors } from '@/ui';
 import { LimitationsEditor, STEP_TITLE } from '@/features/fitness/components/SetupSteps';
 import { STEPS, type SetupStep } from '@/features/fitness/domain/setup';
 import { cmToFeet, formatWeight, toDisplayWeight } from '@/features/fitness/domain/units';
@@ -32,11 +32,11 @@ export default function FitnessProfileScreen() {
   const steps = STEPS.filter((s): s is keyof typeof detail => s !== 'limitations');
   return (
     <Screen back eyebrow="FITNESS" title="Your profile">
-      <GlassCard>
+      <Card>
         {steps.map((s, i) => (
           <Row key={s} label={STEP_TITLE[s]} detail={detail[s]} last={i === steps.length - 1} onPress={() => router.push({ pathname: '/fit/setup', params: { step: s } })} trailing={<Icon name="next" size={18} color={colors.textSecondary} />} />
         ))}
-      </GlassCard>
+      </Card>
       <AppText variant="heading">{STEP_TITLE.limitations}</AppText>
       <LimitationsEditor list={limitations} add={(l) => attempt(addLimitation(l))} remove={(i) => healed(limitations[i]!.id)} removeLabel="Healed" />
       {error ? <AppText tone="danger">{error}</AppText> : null}

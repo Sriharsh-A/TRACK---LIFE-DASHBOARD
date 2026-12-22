@@ -154,3 +154,12 @@ All eight final device tests passed on the Samsung S23. New order: Fitness, Care
 - `main` is the stable branch, `milestone/phase-2-fitness` the development checkpoint. Both start at the same commit.
 - Before publishing, all files and the history were checked for secrets and personal data. Personal planning notes were removed, and commits use a GitHub noreply address.
 - Phase 2 is still **code-complete, awaiting physical device acceptance**. Phase 3 has not started.
+
+## 2026-12-22: New visual identity, checkpoint (awaiting approval)
+
+- Direction: athletic luxury × minimal brutalism. Black, white and Acid Lime. All tokens are in `src/ui/theme.ts`.
+- Rules: one oversized fact per screen. Lime only for the main action, progress and what is active. `Section` (a rule) for information, `Card` only for something to act on. Progress is a stopwatch-style `Gauge` or one block per set.
+- Redesigned: Home, Fitness dashboard, active workout, navigation. Other screens use the new colours, type and controls but still have their old layouts.
+- Home now shows today's workout and steps from the rows on the phone. Connection and sync details appear only when something needs attention; the full controls stay in Settings.
+- No new native module and no database change. A Metro reload is enough. The splash screen and app icon still have the old look; changing them needs a new build.
+- Phase 2 is still awaiting physical device acceptance. Phase 3 has not started.

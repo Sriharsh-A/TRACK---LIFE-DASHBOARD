@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, GlassCard, Row, colors, spacing } from '@/ui';
+import { AppText, Button, Card, Row, colors, spacing } from '@/ui';
 import { useAuth } from '@/stores/authStore';
 import { useSync } from '@/stores/syncStore';
 
-function relative(ts: number | null): string {
+export function relative(ts: number | null): string {
   if (!ts) return 'Not yet';
   const s = Math.round((Date.now() - ts) / 1000);
   if (s < 60) return 'Just now';
@@ -21,11 +21,11 @@ export function SyncStatusCard({ index = 0 }: { index?: number }) {
   }, [refreshCounts]);
 
   const verified = useAuth((s) => s.verified);
-  const dot = !online || !verified ? colors.warning : failed > 0 ? colors.danger : pending > 0 ? colors.electric : colors.success;
+  const dot = !online || !verified ? colors.warning : failed > 0 ? colors.danger : pending > 0 ? colors.accent : colors.success;
   const headline = !online ? 'Offline. Changes are saved on this phone.' : !verified ? 'Reconnecting. Changes are saved on this phone.' : failed > 0 ? 'Some changes need attention' : pending > 0 ? 'Syncing changes' : 'Everything is synced';
 
   return (
-    <GlassCard index={index}>
+    <Card index={index}>
       <View style={styles.head}>
         <View style={[styles.dot, { backgroundColor: dot }]} />
         <AppText variant="heading" style={styles.flex}>
@@ -41,10 +41,10 @@ export function SyncStatusCard({ index = 0 }: { index?: number }) {
         </AppText>
       ) : null}
       <View style={styles.actions}>
-        <Button label="Sync now" variant="glass" onPress={() => void syncNow()} loading={running} disabled={!online} style={styles.flex} />
-        {failed > 0 ? <Button label="Retry failed" variant="glass" onPress={() => void retryFailed()} style={styles.flex} /> : null}
+        <Button label="Sync now" variant="secondary" onPress={() => void syncNow()} loading={running} disabled={!online} style={styles.flex} />
+        {failed > 0 ? <Button label="Retry failed" variant="secondary" onPress={() => void retryFailed()} style={styles.flex} /> : null}
       </View>
-    </GlassCard>
+    </Card>
   );
 }
 

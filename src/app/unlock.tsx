@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, GlassCard, spacing } from '@/ui';
+import { AppText, Button, Card, spacing } from '@/ui';
 import { authenticate, getBiometricAvailability, type BiometricAvailability } from '@/integrations/biometrics';
 import { useAuth } from '@/stores/authStore';
 import { useLock } from '@/stores/lockStore';
@@ -29,7 +29,7 @@ export default function UnlockScreen() {
 
   return (
     <View style={styles.container}>
-      <GlassCard>
+      <Card>
         <View style={styles.inner}>
           <AppText variant="title">TRACK is locked</AppText>
           {availability === 'available' || availability === null ? (
@@ -45,12 +45,12 @@ export default function UnlockScreen() {
                   ? 'This phone has no screen lock, so the app lock cannot work here. Add a PIN or fingerprint in Android settings to use it.'
                   : 'This phone has no screen lock, so TRACK cannot confirm it is you while offline. Connect to the internet, or add a PIN or fingerprint in Android settings and reopen TRACK.'}
               </AppText>
-              {verified ? <Button label="Continue without app lock" variant="glass" onPress={() => setEnabled(false)} /> : null}
+              {verified ? <Button label="Continue without app lock" variant="secondary" onPress={() => setEnabled(false)} /> : null}
             </>
           )}
           <Button label="Sign out" variant="ghost" onPress={() => void confirmSignOut()} />
         </View>
-      </GlassCard>
+      </Card>
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AppText, BarChart, Button, GlassCard, Row, Screen, Stat, spacing } from '@/ui';
+import { AppText, BarChart, Button, Card, Row, Screen, Stat, spacing } from '@/ui';
 import { addDays, shortDate, weekdayName } from '@/features/fitness/domain/dates';
 import { sourceName } from '@/features/fitness/domain/steps';
 import { useSteps } from '@/features/fitness/stepsStore';
@@ -29,7 +29,7 @@ export default function StepsScreen() {
 
   return (
     <Screen back eyebrow="HEALTH CONNECT" title="Steps" refreshing={running} onRefresh={() => void refresh()}>
-      <GlassCard accent>
+      <Card raised>
         <View style={styles.gap}>
           <View style={styles.row}>
             <Stat label="Today" value={todaySteps === undefined ? null : todaySteps.toLocaleString('en-IN')} note={`Goal ${goal.toLocaleString('en-IN')}`} />
@@ -44,9 +44,9 @@ export default function StepsScreen() {
             />
           ) : null}
         </View>
-      </GlassCard>
+      </Card>
 
-      <GlassCard index={1}>
+      <Card index={1}>
         <View style={styles.gap}>
           <AppText variant="heading">Connection</AppText>
           {PROBLEM[status] ? <AppText tone="secondary">{PROBLEM[status]}</AppText> : null}
@@ -54,27 +54,27 @@ export default function StepsScreen() {
             <>
               {declined ? <AppText tone="warning">Permission was not given. If Android no longer asks, open Health Connect and allow Steps for TRACK there.</AppText> : null}
               <Button label="Allow step access" onPress={() => void connect()} />
-              {declined ? <Button label="Open Health Connect" variant="glass" onPress={() => void openHealthSettings()} /> : null}
+              {declined ? <Button label="Open Health Connect" variant="secondary" onPress={() => void openHealthSettings()} /> : null}
             </>
           ) : null}
           {status === 'connected' ? (
             <>
               <Row label="Sources" detail={sources.length ? sources.map(sourceName).join(', ') : 'No app has shared steps yet'} last />
               <AppText variant="caption" tone="muted">If several apps count your steps, Health Connect counts overlapping steps once, using the app order you choose under Data sources and priority.</AppText>
-              <Button label="Read steps now" variant="glass" loading={running} onPress={() => void refresh()} />
+              <Button label="Read steps now" variant="secondary" loading={running} onPress={() => void refresh()} />
               <Button label="Open Health Connect" variant="ghost" onPress={() => void openHealthSettings()} />
             </>
           ) : null}
           <Row label="Last read" value={lastSync ? new Date(lastSync).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never'} last />
           {error ? <AppText variant="caption" tone="danger">{error}</AppText> : null}
         </View>
-      </GlassCard>
+      </Card>
 
       {status === 'connected' || status === 'not-granted' ? (
-        <GlassCard index={2}>
+        <Card index={2}>
           <AppText variant="heading">Using Samsung Health?</AppText>
           <AppText tone="secondary">Open Samsung Health, then Settings, then Health Connect, and allow it to share steps. The names can differ between versions. New steps can take a few minutes to arrive.</AppText>
-        </GlassCard>
+        </Card>
       ) : null}
       <Button label="Change step goal" variant="ghost" onPress={() => router.push({ pathname: '/fit/setup', params: { step: 'lifestyle' } })} />
     </Screen>

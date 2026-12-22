@@ -11,11 +11,15 @@ import { colors, spacing } from './theme';
 interface ScreenProps {
   title?: string;
   eyebrow?: string;
+  /** The screen has a number bigger than its name, so the name steps back. */
+  quiet?: boolean;
   children: ReactNode;
   /** Reserve space for the floating tab bar (true on tab screens). */
   withTabBar?: boolean;
   /** Show a back button and leave out the tab bar space. */
   back?: boolean;
+  /** Fixed above the scrolling content. Replaces the back button, so it must offer a way back. */
+  top?: ReactNode;
   /** Fixed below the scrolling content, e.g. the main action. */
   footer?: ReactNode;
   /** Drawn over the whole screen, e.g. a BottomSheet. The content below stays mounted. */
@@ -24,37 +28,37 @@ interface ScreenProps {
   onRefresh?: () => void;
 }
 
-export function Screen({ title, eyebrow, children, back = false, withTabBar = !back, footer, overlay, refreshing, onRefresh }: ScreenProps) {
+export function Screen({ title, eyebrow, quiet, children, top, back = false, withTabBar = !back, footer, overlay, refreshing, onRefresh }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottom = footer ? spacing.xl : contentBottomPadding(insets.bottom, withTabBar);
   const scroll = (
     <ScrollView
       style={styles.flex}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.lg, paddingBottom: bottom }]}
+      contentContainerStyle={[styles.content, { paddingTop: top ? spacing.xl : insets.top + spacing.lg, paddingBottom: bottom }]}
       keyboardShouldPersistTaps="handled"
       refreshControl={
         onRefresh ? (
           <RefreshControl
             refreshing={!!refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.electric}
-            colors={[colors.electric]}
-            progressBackgroundColor={colors.surface}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+            progressBackgroundColor={colors.raised}
           />
         ) : undefined
       }
     >
-      {back ? (
-        <IconButton icon="back" label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/fitness'))} style={styles.back} />
+      {back && !top ? (
+        <IconButton icon="back" tone="plain" label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/fitness'))} style={styles.back} />
       ) : null}
       {title ? (
         <View style={styles.header}>
           {eyebrow ? (
-            <AppText variant="label" tone="electric">
+            <AppText variant="label" tone="secondary">
               {eyebrow}
             </AppText>
           ) : null}
-          <AppText variant="display" accessibilityRole="header">
+          <AppText variant={quiet ? 'title' : 'display'} accessibilityRole="header">
             {title}
           </AppText>
         </View>
@@ -70,6 +74,7 @@ export function Screen({ title, eyebrow, children, back = false, withTabBar = !b
       <Background />
       {/* One wrapper, always there: adding it with the overlay would remount the screen and lose what you typed. */}
       <View style={styles.flex} importantForAccessibility={overlay ? 'no-hide-descendants' : 'auto'}>
+        {top ? <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>{top}</View> : null}
         {scroll}
         {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>{footer}</View> : null}
       </View>
@@ -78,11 +83,14 @@ export function Screen({ title, eyebrow, children, back = false, withTabBar = !b
   );
 }
 
+const GUTTER = spacing.lg + spacing.xs;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: spacing.lg },
-  back: { marginLeft: -spacing.sm, marginBottom: spacing.sm },
-  footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.glassBorder, backgroundColor: colors.background },
+  content: { paddingHorizontal: GUTTER },
+  back: { marginLeft: -spacing.md, marginBottom: spacing.sm, alignSelf: 'flex-start' },
+  top: { paddingHorizontal: GUTTER, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.line },
+  footer: { paddingHorizontal: GUTTER, paddingTop: spacing.md, gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.background },
   header: { gap: spacing.xs, marginBottom: spacing.xl },
-  body: { gap: spacing.lg },
+  body: { gap: spacing.xl },
 });

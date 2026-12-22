@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { AppText, GlassCard, spacing } from '@/ui';
+import { AppText, Card, spacing } from '@/ui';
 
 /**
  * Shown on tabs whose module is not built yet. States plainly what is coming and
@@ -7,8 +7,8 @@ import { AppText, GlassCard, spacing } from '@/ui';
  */
 export function NotBuiltYet({ phase, items }: { phase: number; items: string[] }) {
   return (
-    <GlassCard>
-      <AppText variant="label" tone="electric">
+    <Card>
+      <AppText variant="label" tone="accent">
         PHASE {phase}
       </AppText>
       <AppText variant="heading" style={styles.title}>
@@ -21,7 +21,7 @@ export function NotBuiltYet({ phase, items }: { phase: number; items: string[] }
           </AppText>
         ))}
       </View>
-    </GlassCard>
+    </Card>
   );
 }
 

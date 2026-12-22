@@ -1,5 +1,5 @@
 import { Alert, StyleSheet, View } from 'react-native';
-import { AppText, Button, GlassCard, spacing } from '@/ui';
+import { AppText, Button, Card, spacing } from '@/ui';
 import { useDb } from '@/stores/dbStore';
 import { useSync } from '@/stores/syncStore';
 
@@ -22,7 +22,7 @@ export function DatabaseProblem() {
     ]);
   return (
     <View style={styles.center}>
-      <GlassCard>
+      <Card>
         <View style={styles.inner}>
           <AppText variant="title">Saved data is not available</AppText>
           <AppText tone="secondary">{TEXT[problem ?? 'other']}</AppText>
@@ -30,7 +30,7 @@ export function DatabaseProblem() {
           <Button label="Try again" onPress={() => void check()} loading={busy} />
           {canReset ? <Button label="Start again from the server" variant="danger" onPress={confirmReset} disabled={busy} /> : null}
         </View>
-      </GlassCard>
+      </Card>
     </View>
   );
 }

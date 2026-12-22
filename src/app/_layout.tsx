@@ -6,9 +6,13 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
-import { Sora_600SemiBold, Sora_700Bold } from '@expo-google-fonts/sora';
-import { AppText, Background, GlassCard, colors, spacing } from '@/ui';
+import { useFonts } from 'expo-font';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
+import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
+import { AppText, Background, Card, colors, spacing } from '@/ui';
 import { queryClient } from '@/data/queryClient';
 import { DatabaseProblem } from '@/features/settings/DatabaseProblem';
 import { useScreenPrivacy } from '@/features/settings/useScreenPrivacy';
@@ -28,7 +32,7 @@ const navigationTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, backgroun
 setCaptureBlocked(true);
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Sora_600SemiBold, Sora_700Bold });
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, SpaceGrotesk_500Medium, SpaceGrotesk_700Bold });
   const status = useAuth((s) => s.status);
   const configProblem = useAuth((s) => s.configProblem);
   const verified = useAuth((s) => s.verified);
@@ -122,12 +126,12 @@ export default function RootLayout() {
 function ConfigProblem({ message }: { message: string }) {
   return (
     <View style={styles.center}>
-      <GlassCard>
+      <Card>
         <AppText variant="heading">Setup needed</AppText>
         <AppText tone="secondary" style={{ marginTop: spacing.sm }}>
           {message}
         </AppText>
-      </GlassCard>
+      </Card>
     </View>
   );
 }

@@ -1,14 +1,14 @@
 import { Text, type TextProps } from 'react-native';
-import { colors, type, type TypeVariant } from './theme';
+import { colors, maxFontScale, type, type TypeVariant } from './theme';
 
-type Tone = 'primary' | 'secondary' | 'muted' | 'electric' | 'chrome' | 'danger' | 'success' | 'warning';
+export type Tone = 'primary' | 'secondary' | 'muted' | 'accent' | 'ink' | 'danger' | 'success' | 'warning';
 
 const toneColor: Record<Tone, string> = {
   primary: colors.textPrimary,
   secondary: colors.textSecondary,
   muted: colors.textMuted,
-  electric: colors.electric,
-  chrome: colors.chrome,
+  accent: colors.accent,
+  ink: colors.ink,
   danger: colors.danger,
   success: colors.success,
   warning: colors.warning,
@@ -23,8 +23,8 @@ export interface AppTextProps extends TextProps {
 export function AppText({ variant = 'body', tone = 'primary', align, style, ...rest }: AppTextProps) {
   return (
     <Text
+      maxFontSizeMultiplier={maxFontScale[variant] ?? 1.4}
       {...rest}
-      maxFontSizeMultiplier={1.4}
       style={[type[variant], { color: toneColor[tone] }, align ? { textAlign: align } : null, style]}
     />
   );

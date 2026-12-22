@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AppText, Button, Choice, GlassCard, IconButton, ProgressBar, Row, Screen, Stat, TextField, TrendChart, spacing } from '@/ui';
+import { AppText, Button, Choice, Card, IconButton, ProgressBar, Row, Screen, Stat, TextField, TrendChart, spacing } from '@/ui';
 import { milestones, targetProgress, tooFast, weeklyAverages, weeklyTrend } from '@/features/fitness/domain/body';
 import { addDays, daysBetween, shortDate, weekStart } from '@/features/fitness/domain/dates';
 import type { BodyMetric } from '@/features/fitness/domain/types';
@@ -78,7 +78,7 @@ export default function WeightScreen() {
 
   return (
     <Screen back eyebrow="BODY" title="Weight">
-      <GlassCard accent>
+      <Card raised>
         <View style={styles.gap}>
           <Choice options={[[0, 'Today'], [1, 'Yesterday']] as const} value={daysAgo} onChange={setDaysAgo} />
           <TextField label={`Weight (${weightUnit(unit)})`} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" maxLength={6} placeholder={current ? String(toDisplayWeight(current.kg, unit)) : ''} />
@@ -91,9 +91,9 @@ export default function WeightScreen() {
           <Button label="Save" onPress={save} />
           <Button label={more ? 'Hide measurements' : 'Add measurements'} variant="ghost" onPress={() => setMore(!more)} />
         </View>
-      </GlassCard>
+      </Card>
 
-      <GlassCard index={1}>
+      <Card index={1}>
         <View style={styles.gap}>
           <View style={styles.row}>
             <Stat label="Average this week" value={thisWeek ? String(toDisplayWeight(thisWeek.kg, unit)) : null} unit={weightUnit(unit)} />
@@ -113,9 +113,9 @@ export default function WeightScreen() {
             <AppText tone="secondary">Your chart starts with the second entry. Weigh yourself at the same time of day for steadier numbers.</AppText>
           )}
         </View>
-      </GlassCard>
+      </Card>
 
-      <GlassCard index={2}>
+      <Card index={2}>
         <View style={styles.gap}>
           <AppText variant="heading">Target</AppText>
           {current && target && start ? (
@@ -132,11 +132,11 @@ export default function WeightScreen() {
           ) : (
             <AppText tone="secondary">{target ? 'Log your weight to see progress.' : 'No target weight set.'}</AppText>
           )}
-          <Button label="Change target" variant="glass" onPress={() => router.push({ pathname: '/fit/setup', params: { step: 'body' } })} />
+          <Button label="Change target" variant="secondary" onPress={() => router.push({ pathname: '/fit/setup', params: { step: 'body' } })} />
         </View>
-      </GlassCard>
+      </Card>
 
-      <GlassCard index={3}>
+      <Card index={3}>
         <AppText variant="heading">Entries</AppText>
         {rows.length === 0 ? <AppText tone="secondary">Nothing logged yet.</AppText> : null}
         {(all ? rows : rows.slice(0, 10)).map((r) => (
@@ -148,7 +148,7 @@ export default function WeightScreen() {
           />
         ))}
         {!all && rows.length > 10 ? <Button label={`Show all ${rows.length}`} variant="ghost" onPress={() => setAll(true)} /> : null}
-      </GlassCard>
+      </Card>
     </Screen>
   );
 }

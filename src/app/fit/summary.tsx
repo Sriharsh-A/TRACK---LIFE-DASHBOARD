@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppText, Button, GlassCard, Row, Screen, Stat, spacing } from '@/ui';
+import { AppText, Button, Card, Row, Screen, Stat, spacing } from '@/ui';
 import { shortDate, weekdayName } from '@/features/fitness/domain/dates';
 import { exerciseById } from '@/features/fitness/domain/exercises';
 import { clock, elapsedSeconds, performanceHistory, summarise } from '@/features/fitness/domain/session';
@@ -23,25 +23,25 @@ export default function SummaryScreen() {
   const day = w.planned_for ?? w.completed_at.slice(0, 10);
   return (
     <Screen back eyebrow={`${weekdayName(day)}, ${shortDate(day)}`.toUpperCase()} title={w.title}>
-      <GlassCard accent>
+      <Card raised>
         <View style={styles.row}>
           <Stat label="Time" value={clock(elapsedSeconds(w, 0))} />
           <Stat label="Sets" value={String(s.sets)} />
           <Stat label="Lifted" value={s.volumeKg ? Math.round(toDisplayWeight(s.volumeKg, unit)).toLocaleString('en-IN') : null} unit={weightUnit(unit)} />
         </View>
-      </GlassCard>
+      </Card>
       {s.bests.length ? (
-        <GlassCard index={1}>
+        <Card index={1}>
           <AppText variant="heading">Heavier than ever</AppText>
           <AppText tone="secondary">{s.bests.map((e) => exerciseById.get(e)?.name).join(', ')}</AppText>
-        </GlassCard>
+        </Card>
       ) : null}
-      <GlassCard index={2}>
+      <Card index={2}>
         <AppText variant="heading">What you did</AppText>
         {trained.map((i, n) => (
           <Row key={i.id} label={exerciseById.get(i.exercise_id)?.name ?? 'Unknown exercise'} detail={setsOf(i.id).map(describe).join(', ')} last={n === trained.length - 1} />
         ))}
-      </GlassCard>
+      </Card>
       <Button label="Done" onPress={() => (router.canGoBack() ? router.back() : router.replace('/fitness'))} />
     </Screen>
   );

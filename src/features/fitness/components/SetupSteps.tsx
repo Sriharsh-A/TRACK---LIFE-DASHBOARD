@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, Button, Choice, GlassCard, MultiChoice, Row, TextField, spacing } from '@/ui';
+import { AppText, Button, Choice, Card, MultiChoice, Row, TextField, spacing } from '@/ui';
 import { BODY_AREAS, limitationProblem, STRESS_TAGS, type StressTag } from '../domain/limitations';
 import { switchUnit, type SetupForm, type SetupStep } from '../domain/setup';
 import type { Limitation, Severity } from '../domain/types';
@@ -28,7 +28,7 @@ export function SetupStepFields({ step, form, change, replace, editing, onDraft 
   switch (step) {
     case 'about':
       return (
-        <GlassCard><View style={styles.gap}>
+        <Card><View style={styles.gap}>
           <AppText variant="label" tone="secondary">Date of birth</AppText>
           <View style={styles.row}>
             <View style={styles.flex}><TextField label="Day" value={form.day} onChangeText={(day) => change({ day })} keyboardType="number-pad" maxLength={2} /></View>
@@ -38,11 +38,11 @@ export function SetupStepFields({ step, form, change, replace, editing, onDraft 
           <TextField label="Country" value={form.country} onChangeText={(country) => change({ country })} autoCapitalize="words" maxLength={60} />
           <Choice label="Sex (optional, sharpens the calorie estimate)" value={form.sex ?? 'none'} options={[['male', 'Male'], ['female', 'Female'], ['none', 'Prefer not to say']] as const} onChange={(v) => change({ sex: v === 'none' ? null : v })} />
           {units}
-        </View></GlassCard>
+        </View></Card>
       );
     case 'body':
       return (
-        <GlassCard><View style={styles.gap}>
+        <Card><View style={styles.gap}>
           {units}
           {imperial ? (
             <View style={styles.row}>
@@ -53,44 +53,44 @@ export function SetupStepFields({ step, form, change, replace, editing, onDraft 
           {editing ? null : <TextField label={`Current weight (${w})`} value={form.weight} onChangeText={(weight) => change({ weight })} keyboardType="decimal-pad" maxLength={6} />}
           <TextField label={`Target weight (${w}), empty to keep steady`} value={form.target} onChangeText={(target) => change({ target })} keyboardType="decimal-pad" maxLength={6} />
           <Choice label="A normal day, without workouts" value={form.activity} options={ACTIVITY} onChange={(activity) => change({ activity })} />
-        </View></GlassCard>
+        </View></Card>
       );
     case 'goals':
       return (
-        <GlassCard><View style={styles.gap}>
+        <Card><View style={styles.gap}>
           <MultiChoice label="What do you want?" value={form.goals} options={GOALS} onChange={(goals) => change({ goals })} />
           <Choice label="Training experience" value={form.level} options={LEVELS} onChange={(level) => change({ level })} />
           <AppText variant="caption" tone="muted">Beginner: under 6 months of regular training. Advanced: several years.</AppText>
-        </View></GlassCard>
+        </View></Card>
       );
     case 'training':
       return (
-        <GlassCard><View style={styles.gap}>
+        <Card><View style={styles.gap}>
           <Choice label="Where do you train?" value={form.location} options={[['home', 'At home'], ['gym', 'At a gym'], ['both', 'Both']] as const} onChange={(location) => change({ location, mode: form.mode ?? (location === 'gym' ? 'gym' : 'home') })} />
           <Choice label="Plan these workouts" value={form.mode} options={MODES} onChange={(mode) => change({ mode })} />
           <MultiChoice label="Workout days" value={form.days} options={DAYS} onChange={(days) => change({ days })} />
           <TextField label="Minutes per workout" value={form.minutes} onChangeText={(minutes) => change({ minutes })} keyboardType="number-pad" maxLength={3} />
           <Choice label="How to split the week" value={form.split} options={SPLITS} onChange={(split) => change({ split })} />
           <AppText variant="caption" tone="muted">Recovery days are added when training days follow each other closely.</AppText>
-        </View></GlassCard>
+        </View></Card>
       );
     case 'equipment':
       return (
-        <GlassCard><View style={styles.gap}>
+        <Card><View style={styles.gap}>
           <MultiChoice label="What do you have at home?" value={form.equipment} options={EQUIPMENT} onChange={(equipment) => change({ equipment })} />
           {form.equipment.includes('dumbbells') ? (
             <TextField label={`Weight of each dumbbell (${w})`} placeholder={imperial ? '10, 15, 25' : '5, 7.5, 10'} value={form.dumbbells} onChangeText={(dumbbells) => change({ dumbbells })} keyboardType="numbers-and-punctuation" />
           ) : null}
           <Choice label="Space to move" value={form.space} options={[['compact', 'A mat'], ['standard', 'A small room'], ['large', 'Plenty']] as const} onChange={(space) => change({ space })} />
           <AppText variant="caption" tone="muted">Gym workouts assume a full gym. Nothing selected means bodyweight exercises.</AppText>
-        </View></GlassCard>
+        </View></Card>
       );
     case 'lifestyle':
       return (
-        <GlassCard><View style={styles.gap}>
+        <Card><View style={styles.gap}>
           <TextField label="Daily step goal" value={form.steps} onChangeText={(steps) => change({ steps })} keyboardType="number-pad" maxLength={5} />
           <Choice label="What do you eat?" value={form.diet[0] ?? null} options={DIETS} onChange={(d) => change({ diet: [d] })} />
-        </View></GlassCard>
+        </View></Card>
       );
     case 'limitations':
       return <LimitationsEditor list={form.limitations} add={(l) => change({ limitations: [...form.limitations, l] })} remove={(i) => change({ limitations: form.limitations.filter((_, n) => n !== i) })} removeLabel="Remove" onDraft={onDraft} />;
@@ -127,7 +127,7 @@ export function LimitationsEditor({ list, add, remove, removeLabel, onDraft }: {
 
   return (
     <>
-      <GlassCard>
+      <Card>
         <AppText variant="heading">What you recorded</AppText>
         {list.length === 0 ? <AppText tone="secondary" style={styles.top}>Nothing. If something hurts or a doctor told you to avoid it, add it below. TRACK then leaves out every exercise that loads it.</AppText> : null}
         {list.map((l, i) => (
@@ -139,8 +139,8 @@ export function LimitationsEditor({ list, add, remove, removeLabel, onDraft }: {
             last={i === list.length - 1}
           />
         ))}
-      </GlassCard>
-      <GlassCard index={1}><View style={styles.gap}>
+      </Card>
+      <Card index={1}><View style={styles.gap}>
         <Choice label="Add a limitation" value={area} options={BODY_AREAS.map((a) => [a.id, a.label] as const)} onChange={choose} />
         {area ? (
           <>
@@ -153,7 +153,7 @@ export function LimitationsEditor({ list, add, remove, removeLabel, onDraft }: {
             <Button label="Cancel" variant="ghost" onPress={close} />
           </>
         ) : null}
-      </View></GlassCard>
+      </View></Card>
     </>
   );
 }

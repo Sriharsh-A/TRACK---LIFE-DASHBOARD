@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Switch } from 'react-native';
 import Constants from 'expo-constants';
-import { AppText, Button, GlassCard, Row, Screen, colors } from '@/ui';
+import { AppText, Button, Card, Row, Screen, colors } from '@/ui';
 import { getCipherVersion, getDb } from '@/data/sqlite/db';
 import { useAuth } from '@/stores/authStore';
 import { useLock } from '@/stores/lockStore';
@@ -27,12 +27,12 @@ export default function SettingsScreen() {
 
   return (
     <Screen eyebrow="PREFERENCES" title="Settings">
-      <GlassCard index={0}>
+      <Card index={0}>
         <AppText variant="heading">Account</AppText>
         <Row label="Signed in as" value={session?.user.email ?? '—'} last />
-      </GlassCard>
+      </Card>
 
-      <GlassCard index={1}>
+      <Card index={1}>
         <AppText variant="heading">Security</AppText>
         <Row
           label="Fingerprint lock"
@@ -48,7 +48,7 @@ export default function SettingsScreen() {
               value={lockEnabled && bio === 'available'}
               disabled={bio !== 'available'}
               onValueChange={setLockEnabled}
-              trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
+              trackColor={{ true: colors.accent, false: colors.raised }}
               thumbColor={colors.textPrimary}
               accessibilityLabel="Fingerprint lock"
             />
@@ -62,7 +62,7 @@ export default function SettingsScreen() {
             <Switch
               value={screenshotsAllowed}
               onValueChange={setScreenshotsAllowed}
-              trackColor={{ true: colors.primary, false: colors.surfaceRaised }}
+              trackColor={{ true: colors.accent, false: colors.raised }}
               thumbColor={colors.textPrimary}
               accessibilityLabel="Allow screenshots"
             />
@@ -79,13 +79,13 @@ export default function SettingsScreen() {
           }
           last
         />
-      </GlassCard>
+      </Card>
 
       <SyncStatusCard index={2} />
 
-      <GlassCard index={3}>
+      <Card index={3}>
         <Row label="App version" value={Constants.expoConfig?.version ?? '—'} last />
-      </GlassCard>
+      </Card>
 
       <Button label="Sign out" variant="danger" onPress={() => void confirmSignOut()} />
     </Screen>

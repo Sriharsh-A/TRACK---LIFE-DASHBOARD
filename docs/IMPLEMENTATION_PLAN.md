@@ -95,7 +95,7 @@ track/
 │     ├─ career/ (index, roadmap, today, module/[id], projects, applications, application/[id])
 │     └─ settings/ (index, notifications, profile, data-sync, integrations)
 ├─ src/
-│  ├─ ui/                        # design system: tokens, GlassCard, Text, Button, ProgressRing, charts, TabBar
+│  ├─ ui/                        # design system: tokens, Card, Section, Text, Button, Gauge, charts, TabBar
 │  ├─ features/                  # per-pillar hooks + composite components
 │  │  ├─ home/ fitness/ finances/ career/ coach/ settings/
 │  ├─ domain/                    # pure logic + tests
@@ -178,7 +178,7 @@ Conventions: `id uuid primary key default gen_random_uuid()` (client may supply 
 | Blur / glass | `expo-blur`, `expo-linear-gradient`, `@shopify/react-native-skia` | |
 | Charts | `react-native-svg` | |
 | Animation | `react-native-reanimated`, `react-native-gesture-handler` | |
-| Fonts | `expo-font` (Inter + a display face such as Sora) | |
+| Fonts | `expo-font` (Inter for reading, Space Grotesk for headings and numbers) | |
 | Network state | `@react-native-community/netinfo` | sync triggers |
 
 ---

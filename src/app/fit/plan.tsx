@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { router } from 'expo-router';
-import { AppText, Button, GlassCard, Row, Screen } from '@/ui';
+import { AppText, Button, Card, Row, Screen } from '@/ui';
 import { shortDate, weekdayName } from '@/features/fitness/domain/dates';
 import { SPLITS, labelOf } from '@/features/fitness/labels';
 import { useFitness } from '@/features/fitness/useFitness';
@@ -13,7 +13,7 @@ export default function PlanScreen() {
   );
   return (
     <Screen back eyebrow="NEXT 7 DAYS" title="Your plan">
-      <GlassCard>
+      <Card>
         {upcoming.length ? (
           upcoming.map((w, i) => (
             <Row
@@ -28,12 +28,12 @@ export default function PlanScreen() {
         ) : (
           <AppText tone="secondary">Nothing planned. Choose workout days in your training settings.</AppText>
         )}
-      </GlassCard>
+      </Card>
       <AppText variant="caption" tone="muted">Exercises are chosen when you open a workout, from your latest results, equipment and limitations.</AppText>
       <Button label="Do an extra workout" onPress={() => router.push('/fit/preview')} />
-      <GlassCard index={1}>
+      <Card index={1}>
         <Row label="Training days, length and split" detail={labelOf(SPLITS, fitness?.split)} value="Change" last onPress={() => router.push({ pathname: '/fit/setup', params: { step: 'training' } })} />
-      </GlassCard>
+      </Card>
     </Screen>
   );
 }

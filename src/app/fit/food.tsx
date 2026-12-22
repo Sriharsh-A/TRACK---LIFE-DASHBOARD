@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
-import { AppText, Button, Choice, GlassCard, IconButton, NumberStepper, ProgressBar, Row, Screen, Stat, TextField, spacing } from '@/ui';
+import { AppText, Button, Choice, Card, IconButton, NumberStepper, ProgressBar, Row, Screen, Stat, TextField, spacing } from '@/ui';
 import { useTable } from '@/data/queryClient';
 import { addDays, shortDate } from '@/features/fitness/domain/dates';
 import { dayTotals, foodProblem, foodsFor } from '@/features/fitness/domain/foods';
@@ -62,7 +62,7 @@ export default function FoodScreen() {
 
   return (
     <Screen back eyebrow="NUTRITION" title="Food">
-      <GlassCard>
+      <Card>
         <View style={styles.gap}>
           <View style={styles.between}>
             <IconButton icon="back" label="Previous day" onPress={() => setDay(addDays(day, -1))} />
@@ -82,11 +82,11 @@ export default function FoodScreen() {
           ) : null}
           <Button label={panel === 'targets' ? 'Close targets' : 'Change targets'} variant="ghost" onPress={() => setPanel(panel === 'targets' ? 'none' : 'targets')} />
         </View>
-      </GlassCard>
+      </Card>
       {panel === 'targets' && fitness ? <Targets data={data} done={() => setPanel('none')} /> : null}
       {error ? <AppText tone="danger">{error}</AppText> : null}
 
-      <GlassCard index={1} accent>
+      <Card index={1} raised>
         <View style={styles.gap}>
           <AppText variant="heading">Add food</AppText>
           <Choice options={MEALS} value={meal} onChange={setMeal} />
@@ -98,7 +98,7 @@ export default function FoodScreen() {
               </View>
               <NumberStepper label="Servings" text={quantity} onText={setQuantity} step={0.5} min={0.5} max={50} />
               <View style={styles.row}>
-                <Button label="Cancel" variant="glass" onPress={() => setPicked(null)} style={styles.flex} />
+                <Button label="Cancel" variant="secondary" onPress={() => setPicked(null)} style={styles.flex} />
                 <Button label="Add" disabled={!validQuantity} onPress={add} style={styles.flex} />
               </View>
             </>
@@ -118,11 +118,11 @@ export default function FoodScreen() {
                 ))}
                 {foods.length === 0 ? <AppText tone="secondary">Not in the list. Add it as your own food.</AppText> : null}
               </View>
-              <Button label={panel === 'custom' ? 'Close' : 'Add my own food'} variant="glass" onPress={() => setPanel(panel === 'custom' ? 'none' : 'custom')} />
+              <Button label={panel === 'custom' ? 'Close' : 'Add my own food'} variant="secondary" onPress={() => setPanel(panel === 'custom' ? 'none' : 'custom')} />
             </>
           )}
         </View>
-      </GlassCard>
+      </Card>
       {panel === 'custom' ? (
         <OwnFood
           initialName={search}
@@ -137,7 +137,7 @@ export default function FoodScreen() {
         const list = entries.filter((e) => e.meal === m);
         if (!list.length) return null;
         return (
-          <GlassCard key={m} index={2}>
+          <Card key={m} index={2}>
             <AppText variant="heading">{label}</AppText>
             {list.map((e, i) => (
               <Row
@@ -148,7 +148,7 @@ export default function FoodScreen() {
                 right={<IconButton icon="close" tone="plain" label={`Remove ${e.name}`} onPress={() => attempt(deleteFoodLog(e.id))} />}
               />
             ))}
-          </GlassCard>
+          </Card>
         );
       })}
       {entries.length === 0 ? <AppText tone="secondary">Nothing logged {day === today ? 'today' : 'on this day'}.</AppText> : null}
@@ -177,7 +177,7 @@ function OwnFood({ initialName, done }: { initialName: string; done: (f: Food) =
     }
   };
   return (
-    <GlassCard>
+    <Card>
       <View style={styles.gap}>
         <AppText variant="heading">Your own food</AppText>
         <TextField label="Name" value={name} onChangeText={setName} maxLength={80} />
@@ -188,7 +188,7 @@ function OwnFood({ initialName, done }: { initialName: string; done: (f: Food) =
         {error ? <AppText tone="danger">{error}</AppText> : null}
         <Button label="Save food" onPress={() => void save()} />
       </View>
-    </GlassCard>
+    </Card>
   );
 }
 
@@ -207,7 +207,7 @@ function Targets({ data, done }: { data: FitnessData; done: () => void }) {
     save({ calorie_target: Math.round(k), protein_target_g: Math.round(p) });
   };
   return (
-    <GlassCard>
+    <Card>
       <View style={styles.gap}>
         <AppText variant="heading">Daily targets</AppText>
         <AppText tone="secondary">
@@ -219,9 +219,9 @@ function Targets({ data, done }: { data: FitnessData; done: () => void }) {
         <TextField label="Protein (g)" value={protein} onChangeText={setProtein} keyboardType="number-pad" maxLength={3} />
         {error ? <AppText tone="danger">{error}</AppText> : null}
         <Button label="Use my numbers" onPress={own} />
-        {estimate ? <Button label="Use the estimate" variant="glass" onPress={() => save({ calorie_target: null, protein_target_g: null })} /> : null}
+        {estimate ? <Button label="Use the estimate" variant="secondary" onPress={() => save({ calorie_target: null, protein_target_g: null })} /> : null}
       </View>
-    </GlassCard>
+    </Card>
   );
 }
 

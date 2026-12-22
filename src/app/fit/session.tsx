@@ -3,7 +3,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { AppText, Button, GlassCard, IconButton, NumberStepper, ProgressBar, ProgressRing, Row, Screen, colors, spacing } from '@/ui';
+import { AppText, Button, Card, Gauge, IconButton, NumberStepper, Row, Screen, Section, SetTrack, colors, radius, spacing } from '@/ui';
 import { HowToButton, HowToSheet } from '@/features/fitness/components/HowTo';
 import { exerciseById, type Exercise } from '@/features/fitness/domain/exercises';
 import { planContext, stepWeight, substitutes } from '@/features/fitness/domain/planner';
@@ -110,41 +110,41 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
   return (
     <Screen
       back
-      eyebrow={paused ? 'PAUSED' : 'WORKOUT'}
-      title={workout.title}
-      overlay={howTo ? <HowToSheet exercise={howTo} onClose={() => setHowTo(null)} /> : null}
-    >
-      <GlassCard>
+      top={
         <View style={styles.gap}>
-          <View style={styles.between}>
-            <Elapsed workout={workout} />
-            <AppText tone="secondary">{logged} of {planned} sets</AppText>
+          <View style={styles.bar}>
+            <IconButton icon="back" label="Go back" tone="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace('/fitness'))} style={styles.back} />
+            <View style={styles.flex}>
+              <Elapsed workout={workout} />
+              <AppText variant="caption" tone={paused ? 'warning' : 'secondary'} numberOfLines={1}>{paused ? 'Paused' : workout.title}</AppText>
+            </View>
+            <AppText variant="number" tone="secondary">{logged} of {planned} sets</AppText>
             <IconButton icon={paused ? 'play' : 'pause'} label={paused ? 'Resume workout' : 'Pause workout'} onPress={() => void attempt(() => setPaused(workout.id, !paused))} />
           </View>
-          <ProgressBar progress={planned ? logged / planned : 0} label="Sets done" />
+          <SetTrack label="Sets done" groups={items.filter((i) => i.status !== 'skipped').map((i) => ({ key: i.id, total: i.target_sets ?? 1, done: setsOf(i.id).length, active: i.id === active?.id }))} />
         </View>
-      </GlassCard>
-
+      }
+      overlay={howTo ? <HowToSheet exercise={howTo} onClose={() => setHowTo(null)} /> : null}
+    >
       {error ? <AppText tone="danger" accessibilityLiveRegion="polite">{error}</AppText> : null}
       {paused ? (
-        <GlassCard accent>
+        <Card raised>
           <View style={styles.gap}>
-            <AppText variant="heading">Paused</AppText>
+            <AppText variant="display">Paused</AppText>
             <AppText tone="secondary">The time does not count while you are paused.</AppText>
-            <Button label="Resume" onPress={() => void attempt(() => setPaused(workout.id, false))} />
+            <Button size="large" label="Resume" onPress={() => void attempt(() => setPaused(workout.id, false))} />
           </View>
-        </GlassCard>
+        </Card>
       ) : (
         <RestTimer />
       )}
 
       {!paused && active && exercise ? (
-        <GlassCard index={1} accent>
-          <View style={styles.gap}>
-            <View style={styles.between}>
+        <View style={styles.gap}>
+            <View style={styles.name}>
               <View style={styles.flex}>
-                <AppText variant="label" tone="electric">{exercise.muscles.join(' · ').toUpperCase()}</AppText>
-                <AppText variant="title">{exercise.name}</AppText>
+                <AppText variant="display" accessibilityRole="header">{exercise.name}</AppText>
+                <AppText tone="secondary" style={styles.muscles}>{sentence(exercise.muscles.join(', '))}</AppText>
               </View>
               <HowToButton exercise={exercise} onPress={() => setHowTo(exercise)} />
             </View>
@@ -165,10 +165,10 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
               />
             )}
             <View style={styles.row}>
-              <Button label={swapping ? 'Close list' : 'Swap'} variant="glass" onPress={() => setSwapping(!swapping)} style={styles.flex} />
+              <Button label={swapping ? 'Close list' : 'Swap'} variant="secondary" onPress={() => setSwapping(!swapping)} style={styles.flex} />
               <Button
                 label="Skip"
-                variant="glass"
+                variant="secondary"
                 disabled={busy || active.status !== 'pending'}
                 style={styles.flex}
                 onPress={() => void attempt(async () => {
@@ -189,18 +189,17 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
                 })}
               />
             ) : null}
-          </View>
-        </GlassCard>
+        </View>
       ) : null}
       {!paused && !active ? (
-        <GlassCard accent>
-          <AppText variant="heading">All exercises done</AppText>
+        <View style={styles.gap}>
+          <AppText variant="poster" accessibilityRole="header">All exercises done.</AppText>
           <AppText tone="secondary">Finish to save your workout.</AppText>
-        </GlassCard>
+        </View>
       ) : null}
 
-      <GlassCard index={2}>
-        <AppText variant="heading">Exercises</AppText>
+      <Section title="Exercises">
+        <View>
         {items.map((i, n) => (
           <Row
             key={i.id}
@@ -211,8 +210,9 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
             onPress={() => go(i.id)}
           />
         ))}
-      </GlassCard>
-      <Button label="Finish workout" onPress={finish} loading={busy} disabled={paused} />
+        </View>
+      </Section>
+      <Button label="Finish workout" size="large" variant={active ? 'secondary' : 'primary'} onPress={finish} loading={busy} disabled={paused} />
       <Button label="Discard" variant="ghost" onPress={discard} disabled={busy} />
     </Screen>
   );
@@ -220,7 +220,7 @@ function Session({ data, workout }: { data: FitnessData; workout: Workout }) {
 
 function Elapsed({ workout }: { workout: Workout }) {
   const now = useNow(1000);
-  return <AppText variant="metric" style={styles.tabular}>{clock(elapsedSeconds(workout, now))}</AppText>;
+  return <AppText variant="title" style={styles.tabular}>{clock(elapsedSeconds(workout, now))}</AppText>;
 }
 
 function RestTimer() {
@@ -235,23 +235,24 @@ function RestTimer() {
   }, [over, endRest]);
   if (left === null || over) return null;
   return (
-    <GlassCard accent>
-      <View style={styles.rest}>
-        <ProgressRing progress={left / Math.max(1, restTotal)} size={104} stroke={8} label="Rest time left">
-          <AppText variant="title" style={styles.tabular}>{clock(left)}</AppText>
-        </ProgressRing>
+    // Inverted on purpose: from across the room, white means rest.
+    <View style={styles.rest}>
+      <View style={styles.restRow}>
+        <View style={styles.flex}>
+          <AppText variant="label" tone="ink">Rest</AppText>
+          <AppText variant="hero" tone="ink" style={styles.restTime}>{clock(left)}</AppText>
+        </View>
         <View style={styles.restSide}>
-          <AppText variant="heading">Rest</AppText>
-          <View style={styles.row}>
-            <Button label="+15 s" variant="glass" onPress={() => addRest(15)} style={styles.flex} />
-            <Button label="Go" onPress={endRest} style={styles.flex} />
-          </View>
+          <Button label="+15 s" variant="secondary" onPress={() => addRest(15)} />
+          <Button label="Go" variant="secondary" onPress={endRest} />
         </View>
       </View>
-    </GlassCard>
+      <Gauge progress={left / Math.max(1, restTotal)} label="Rest time left" height={20} color={colors.ink} track="#C9C9C9" />
+    </View>
   );
 }
 
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const describeSet = (s: Performance['sets'][number], unit: UnitSystem) =>
   s.seconds !== null ? `${s.seconds} s` : `${s.reps ?? 0}${s.weight ? ` × ${formatWeight(s.weight, unit)}` : ''}`;
 
@@ -287,20 +288,23 @@ function LogSet({ item, exercise, done, previous, unit, owned, busy, onLog, onUn
 
   return (
     <View style={styles.gap}>
-      <AppText tone="secondary">
-        Set {done.length + 1} of {Math.max(item.target_sets ?? 1, done.length + 1)}
-        {target ? ` · ${target.low} to ${target.high} ${target.timed ? 'seconds' : 'reps'}` : ''}
-        {exercise.perSide ? ', each side' : ''}
-      </AppText>
-      {item.note ? <AppText variant="label" tone="electric">{item.note}</AppText> : null}
-      <AppText variant="caption" tone="secondary">{previous ? `Last time: ${previous.sets.map((s) => describeSet(s, unit)).join(', ')}` : 'First time doing this one.'}</AppText>
-      <View style={styles.gap}>
-        {exercise.loaded ? <NumberStepper label="Weight" unit={weightUnit(unit)} text={weight} onText={setWeight} step={unit === 'metric' ? 1 : 2.5} max={2200} move={useOwned ? move : undefined} /> : null}
-        <NumberStepper label={exercise.timed ? 'Seconds' : 'Reps'} text={amount} onText={setAmount} step={exercise.timed ? 5 : 1} min={1} max={exercise.timed ? 3600 : 500} />
+      <View style={styles.goal}>
+        <AppText variant="heading">
+          Set {done.length + 1} of {Math.max(item.target_sets ?? 1, done.length + 1)}
+          {target ? `, ${target.low} to ${target.high} ${target.timed ? 'seconds' : 'reps'}` : ''}
+          {exercise.perSide ? ', each side' : ''}
+        </AppText>
+        {previous || !item.note ? <AppText tone="secondary">{previous ? `Last time: ${previous.sets.map((s) => describeSet(s, unit)).join(', ')}` : 'First time doing this one.'}</AppText> : null}
+        {item.note ? <AppText tone="secondary">{item.note}</AppText> : null}
+      </View>
+      <View style={styles.inputs}>
+        {exercise.loaded ? <NumberStepper large label="Weight" unit={weightUnit(unit)} text={weight} onText={setWeight} step={unit === 'metric' ? 1 : 2.5} max={2200} move={useOwned ? move : undefined} /> : null}
+        {exercise.loaded ? <View style={styles.divider} /> : null}
+        <NumberStepper large label={exercise.timed ? 'Seconds' : 'Reps'} text={amount} onText={setAmount} step={exercise.timed ? 5 : 1} min={1} max={exercise.timed ? 3600 : 500} />
       </View>
       {exercise.timed ? (
         <Button
-          variant="glass"
+          variant="secondary"
           label={watch ? `Stop at ${clock((now - watch) / 1000)}` : 'Start stopwatch'}
           onPress={() => {
             if (watch) setAmount(String(Math.max(1, Math.round((Date.now() - watch) / 1000))));
@@ -311,15 +315,17 @@ function LogSet({ item, exercise, done, previous, unit, owned, busy, onLog, onUn
       {badWeight ? <AppText variant="caption" tone="secondary">Enter the weight you used to log this set.</AppText> : null}
       <Button
         label="Log set"
+        size="large"
         loading={busy}
         disabled={!valid || !!watch}
         onPress={() => onLog({ reps: exercise.timed ? null : n, duration_seconds: exercise.timed ? n : null, weight_kg: kg === null ? null : fromDisplayWeight(kg, unit) })}
       />
       {done.length ? (
         <View style={styles.between}>
-          <AppText tone="secondary" style={styles.flex}>
-            Done: {done.map((s) => describeSet({ reps: s.reps, weight: s.weight_kg, seconds: s.duration_seconds }, unit)).join(', ')}
-          </AppText>
+          <View style={styles.flex}>
+            <AppText variant="label" tone="secondary">Logged</AppText>
+            <AppText variant="number">{done.map((s) => describeSet({ reps: s.reps, weight: s.weight_kg, seconds: s.duration_seconds }, unit)).join(', ')}</AppText>
+          </View>
           <IconButton icon="undo" label="Remove last set" onPress={onUndo} disabled={busy} />
         </View>
       ) : null}
@@ -341,8 +347,17 @@ const styles = StyleSheet.create({
   gap: { gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  back: { marginLeft: -spacing.md, marginRight: -spacing.sm },
+  name: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  muscles: { marginTop: spacing.xs },
+  goal: { gap: spacing.xs, marginTop: spacing.sm },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
-  tabular: { fontVariant: ['tabular-nums'], color: colors.textPrimary },
-  rest: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  restSide: { flex: 1, gap: spacing.md },
+  tabular: { fontVariant: ['tabular-nums'] },
+  inputs: { flexDirection: 'row', gap: spacing.lg, paddingBottom: spacing.sm },
+  divider: { width: 1, backgroundColor: colors.line },
+  rest: { gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.textPrimary },
+  restRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  restTime: { fontSize: 80, lineHeight: 84, letterSpacing: -3.5 },
+  restSide: { width: 104, gap: spacing.sm },
 });

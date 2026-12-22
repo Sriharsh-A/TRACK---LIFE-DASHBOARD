@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import Animated from 'react-native-reanimated';
 import { AppText } from './AppText';
 import { Icon, type IconName } from './icons';
-import { colors, radius, spacing, type } from './theme';
+import { colors, radius, shadows, spacing, type } from './theme';
+import { usePress } from './usePress';
 
 const tick = () => void Haptics.selectionAsync().catch(() => undefined);
 
-export function IconButton({ icon, label, onPress, tone = 'glass', size = 44, disabled, style }: { icon: IconName; label: string; onPress: () => void; tone?: 'glass' | 'plain'; size?: number; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+export function IconButton({ icon, label, onPress, tone = 'solid', size = 48, disabled, style }: { icon: IconName; label: string; onPress: () => void; tone?: 'solid' | 'plain'; size?: number; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+  const press = usePress(0.06);
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,9 +22,12 @@ export function IconButton({ icon, label, onPress, tone = 'glass', size = 44, di
         tick();
         onPress();
       }}
-      style={({ pressed }) => [styles.icon, { width: size, height: size, borderRadius: size / 2 }, tone === 'glass' && styles.iconGlass, pressed && styles.pressed, disabled && styles.off, style]}
+      {...press.handlers}
+      style={style}
     >
-      <Icon name={icon} size={size * 0.48} color={tone === 'glass' ? colors.electric : colors.textSecondary} />
+      <Animated.View style={[styles.icon, { minWidth: size, height: size }, tone === 'solid' && styles.solid, disabled && styles.off, press.style]}>
+        <Icon name={icon} size={22} color={tone === 'solid' ? colors.textPrimary : colors.textSecondary} />
+      </Animated.View>
     </Pressable>
   );
 }
@@ -39,7 +45,7 @@ export function Chip({ label, selected, onPress, multi }: { label: string; selec
       }}
       style={[styles.chip, selected && styles.chipOn]}
     >
-      <AppText variant="label" tone={selected ? 'primary' : 'secondary'}>{label}</AppText>
+      <AppText variant="label" tone={selected ? 'ink' : 'primary'}>{label}</AppText>
     </Pressable>
   );
 }
@@ -62,54 +68,71 @@ export function MultiChoice<T extends string | number>({ label, options, value, 
 function Group({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <View style={styles.group}>
-      {label ? <AppText variant="label" tone="secondary" style={styles.groupLabel}>{label}</AppText> : null}
+      {label ? <AppText variant="label" tone="secondary">{label}</AppText> : null}
       <View style={styles.chips}>{children}</View>
     </View>
   );
 }
 
 /** Type a number, or nudge it with one thumb. The parent owns the text, so half-typed values are never lost. */
-export function NumberStepper({ label, text, onText, step, min = 0, max, move, unit }: { label: string; text: string; onText: (t: string) => void; step: number; min?: number; max: number; /** Custom next value, e.g. the next dumbbell you own. */ move?: (from: number, direction: 1 | -1) => number | null; unit?: string }) {
+export function NumberStepper({ label, text, onText, step, min = 0, max, move, unit, large = false }: { label: string; text: string; onText: (t: string) => void; step: number; min?: number; max: number; /** Custom next value, e.g. the next dumbbell you own. */ move?: (from: number, direction: 1 | -1) => number | null; unit?: string; /** Fills a column, readable from arm's length. */ large?: boolean }) {
   const value = Number(text.replace(',', '.')) || 0;
   const nudge = (d: 1 | -1) => {
     const next = move ? (move(value, d) ?? value) : value + d * step;
     onText(String(Math.min(max, Math.max(min, Math.round(next * 100) / 100))));
   };
+  const less = <IconButton icon="minus" label={`Decrease ${label}`} onPress={() => nudge(-1)} disabled={value <= min} size={large ? 60 : 48} style={large && styles.flex} />;
+  const more = <IconButton icon="plus" label={`Increase ${label}`} onPress={() => nudge(1)} disabled={value >= max} size={large ? 60 : 48} style={large && styles.flex} />;
+  // Longer numbers get smaller type, so they never run out of the column.
+  const fontSize = text.length <= 3 ? 72 : text.length === 4 ? 56 : 44;
+  const field = (
+    <TextInput
+      value={text}
+      onChangeText={onText}
+      keyboardType="decimal-pad"
+      selectTextOnFocus
+      maxLength={6}
+      placeholder="–"
+      placeholderTextColor={colors.textMuted}
+      selectionColor={colors.accent}
+      accessibilityLabel={label}
+      maxFontSizeMultiplier={large ? 1 : 1.2}
+      style={[styles.stepValue, large && { fontSize, letterSpacing: -fontSize * 0.045, height: 84 }]}
+    />
+  );
+  if (large) {
+    return (
+      <View style={styles.column}>
+        <AppText variant="label" tone="secondary" align="center">{unit ? `${label} (${unit})` : label}</AppText>
+        {field}
+        <View style={styles.pair}>{less}{more}</View>
+      </View>
+    );
+  }
   return (
     <View style={styles.stepper}>
       <AppText variant="label" tone="secondary">{unit ? `${label} (${unit})` : label}</AppText>
       <View style={styles.stepRow}>
-        <IconButton icon="minus" label={`Decrease ${label}`} onPress={() => nudge(-1)} disabled={value <= min} />
-        <TextInput
-          value={text}
-          onChangeText={onText}
-          keyboardType="decimal-pad"
-          selectTextOnFocus
-          maxLength={6}
-          placeholder="–"
-          placeholderTextColor={colors.textMuted}
-          selectionColor={colors.electric}
-          accessibilityLabel={label}
-          maxFontSizeMultiplier={1.2}
-          style={styles.stepValue}
-        />
-        <IconButton icon="plus" label={`Increase ${label}`} onPress={() => nudge(1)} disabled={value >= max} />
+        {less}
+        {field}
+        {more}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  icon: { alignItems: 'center', justifyContent: 'center' },
-  iconGlass: { backgroundColor: colors.glassFillTop, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.glassHighlight },
-  pressed: { opacity: 0.7, transform: [{ scale: 0.95 }] },
+  icon: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  solid: { backgroundColor: colors.raised, boxShadow: shadows.raised },
   off: { opacity: 0.35 },
-  chip: { minHeight: 42, justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.inputFill, borderWidth: 1, borderColor: colors.glassBorder },
-  chipOn: { backgroundColor: 'rgba(40, 123, 255, 0.22)', borderColor: 'rgba(86, 180, 255, 0.65)' },
+  chip: { minHeight: 46, justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.lineStrong },
+  chipOn: { backgroundColor: colors.textPrimary, borderColor: colors.textPrimary },
   group: { gap: spacing.sm },
-  groupLabel: { marginLeft: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   stepper: { alignSelf: 'stretch', alignItems: 'center', gap: spacing.sm },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'stretch' },
-  stepValue: { ...type.title, lineHeight: undefined, flex: 1, minWidth: 0, minHeight: 52, padding: 0, textAlign: 'center', color: colors.textPrimary },
+  flex: { flex: 1 },
+  column: { flex: 1, minWidth: 0, gap: spacing.xs },
+  pair: { flexDirection: 'row', gap: spacing.xs },
+  stepValue: { ...type.metric, fontSize: 32, lineHeight: undefined, flexGrow: 1, flexShrink: 1, minWidth: 0, minHeight: 52, padding: 0, textAlign: 'center', color: colors.textPrimary },
 });

@@ -1,6 +1,6 @@
 export * from './theme';
 export { AppText } from './AppText';
-export { GlassCard } from './GlassCard';
+export { Card } from './Card';
 export { Button } from './Button';
 export { TextField } from './TextField';
 export { Background } from './Background';
@@ -9,6 +9,8 @@ export { BottomSheet } from './BottomSheet';
 export { Icon, type IconName } from './icons';
 export * from './controls';
 export * from './progress';
-export { TrendChart, BarChart } from './charts';
-export { FloatingTabBar } from './FloatingTabBar';
+export { TrendChart, BarChart, Sparkline } from './charts';
+export { TabBar } from './TabBar';
 export { Row } from './Row';
+export { Section } from './Section';
+export { Gauge, SetTrack } from './Gauge';

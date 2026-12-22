@@ -8,7 +8,7 @@ import { instructionsFor } from '../domain/guides';
 export function HowToPill() {
   return (
     <View style={styles.pill}>
-      <AppText variant="label" tone="electric">How to</AppText>
+      <AppText variant="label">How to</AppText>
     </View>
   );
 }
@@ -26,14 +26,14 @@ export function HowToSheet({ exercise, note, onClose }: { exercise: Exercise; /*
   const info = instructionsFor(exercise);
   return (
     <BottomSheet eyebrow="HOW TO" title={info.name} onClose={onClose}>
-      {note ? <AppText variant="label" tone="electric">{note}</AppText> : null}
+      {note ? <AppText variant="label" tone="accent">{note}</AppText> : null}
       <Section title="Target muscles"><Tags items={info.muscles} /></Section>
       <Section title="Equipment"><Tags items={info.equipment} /></Section>
       <Section title="Starting position"><AppText tone="secondary">{info.start}</AppText></Section>
       <Section title="Step by step">
         {info.steps.map((s, i) => (
           <View key={s} style={styles.line}>
-            <View style={styles.number}><AppText variant="label" tone="electric">{i + 1}</AppText></View>
+            <View style={styles.number}><AppText variant="number" tone="accent">{i + 1}</AppText></View>
             <AppText style={styles.flex}>{s}</AppText>
           </View>
         ))}
@@ -72,13 +72,13 @@ function Bullets({ items, color }: { items: string[]; color: string }) {
 }
 
 const styles = StyleSheet.create({
-  pill: { minHeight: 32, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: 'rgba(86, 180, 255, 0.35)', backgroundColor: 'rgba(40, 123, 255, 0.14)' },
+  pill: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.lineStrong },
   pressed: { opacity: 0.6 },
   flex: { flex: 1 },
   section: { gap: spacing.sm },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tag: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.glassFillTop, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.glassHighlight },
+  tag: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.lineStrong },
   line: { flexDirection: 'row', gap: spacing.md },
-  number: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(40, 123, 255, 0.18)' },
+  number: { width: 24, height: 24, alignItems: 'flex-start' },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 8 },
 });

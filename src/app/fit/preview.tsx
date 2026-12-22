@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppText, Button, Choice, GlassCard, Screen, spacing } from '@/ui';
+import { AppText, Button, Choice, Card, Screen, spacing } from '@/ui';
 import { ExerciseRow } from '@/features/fitness/components/ExerciseRow';
 import { HowToSheet } from '@/features/fitness/components/HowTo';
 import { buildWorkout, FOCUS_LABEL, planContext } from '@/features/fitness/domain/planner';
@@ -73,14 +73,14 @@ export default function PreviewScreen() {
         </>
       }
     >
-      {!planned ? <GlassCard><Choice label="Focus" options={FOCI} value={focusChoice} onChange={setFocus} /></GlassCard> : null}
-      <GlassCard index={1}>
+      {!planned ? <Card><Choice label="Focus" options={FOCI} value={focusChoice} onChange={setFocus} /></Card> : null}
+      <Card index={1}>
         <View style={styles.gap}>
           <Choice label="Workout type" options={MODES} value={mode} onChange={setMode} />
           <Choice label="Length" options={lengths} value={minutes} onChange={setMinutes} />
         </View>
-      </GlassCard>
-      <GlassCard index={2}>
+      </Card>
+      <Card index={2}>
         <AppText variant="heading">{plan.items.length ? `About ${plan.minutes} min` : 'No safe exercise found'}</AppText>
         {plan.items.length ? null : <AppText tone="secondary">Your limitations leave nothing suitable for this focus and equipment. Try another type.</AppText>}
         {plan.items.map((i, n) => (
@@ -92,7 +92,7 @@ export default function PreviewScreen() {
             detail={`${i.sets} × ${i.reps.replace('-', ' to ')}${i.exercise.timed ? '' : ' reps'}${i.exercise.perSide ? ' each side' : ''}${i.weight ? ` · ${formatWeight(i.weight, unit)}` : ''}`}
           />
         ))}
-      </GlassCard>
+      </Card>
       {limitations.length ? <AppText variant="caption" tone="muted">Exercises that load your recorded limitations are left out, so some muscle groups may be missing.</AppText> : null}
       {focus !== 'recovery' ? <AppText variant="caption" tone="muted">Includes {minutes >= 20 ? 5 : 2} minutes to warm up: easy movement, then a light first set.</AppText> : null}
       {planned?.status === 'planned' ? <Button label="Skip this workout" variant="ghost" onPress={skip} /> : null}

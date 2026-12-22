@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { AppText } from './AppText';
 import { IconButton } from './controls';
-import { colors, gradients, motion, radius, spacing } from './theme';
+import { colors, gradients, motion, radius, shadows, spacing } from './theme';
 
 interface BottomSheetProps {
   eyebrow?: string;
@@ -78,14 +78,13 @@ export function BottomSheet({ eyebrow, title, onClose, children }: BottomSheetPr
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel="Close" />
       </Animated.View>
       <Animated.View style={[styles.panel, { maxHeight: height - insets.top - spacing.xxl }, panel]}>
-        <LinearGradient colors={[colors.surfaceRaised, colors.surface]} style={StyleSheet.absoluteFill} />
-        <LinearGradient colors={gradients.chromeEdge} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.edge} />
+        <LinearGradient pointerEvents="none" colors={gradients.sheen} style={styles.sheen} />
         <GestureDetector gesture={drag}>
           <View collapsable={false} style={styles.top}>
             <View style={styles.grabber} />
             <View style={styles.header}>
               <View style={styles.titles}>
-                {eyebrow ? <AppText variant="label" tone="electric">{eyebrow}</AppText> : null}
+                {eyebrow ? <AppText variant="label" tone="secondary">{eyebrow}</AppText> : null}
                 <AppText variant="title" accessibilityRole="header">{title}</AppText>
               </View>
               <IconButton icon="close" label="Close" onPress={close} />
@@ -102,19 +101,16 @@ export function BottomSheet({ eyebrow, title, onClose, children }: BottomSheetPr
 
 const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, justifyContent: 'flex-end' },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(2, 4, 8, 0.72)' },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
   panel: {
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: 0,
-    borderColor: colors.glassHighlight,
-    overflow: 'hidden',
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+    boxShadow: shadows.sheet,
     backgroundColor: colors.surface,
   },
-  edge: { position: 'absolute', top: 0, left: spacing.xl, right: spacing.xl, height: 1 },
-  top: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.glassBorder },
-  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.glassHighlight, marginBottom: spacing.md },
+  sheen: { position: 'absolute', top: 0, left: 0, right: 0, height: 120, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+  top: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.line },
+  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong, marginBottom: spacing.md },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   titles: { flex: 1, gap: spacing.xs },
   scroll: { flexGrow: 0, flexShrink: 1 },

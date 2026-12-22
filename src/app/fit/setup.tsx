@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppText, Button, GlassCard, ProgressBar, Row, Screen, colors, spacing } from '@/ui';
+import { AppText, Button, Card, ProgressBar, Row, Screen, colors, spacing } from '@/ui';
 import { SetupStepFields, STEP_TITLE } from '@/features/fitness/components/SetupSteps';
 import { initialForm, readAll, readStep, STEPS, type SetupStep } from '@/features/fitness/domain/setup';
 import { completeSetup, ensurePlan, logBody, saveFitness, saveProfile, type SetupInput } from '@/features/fitness/repo';
@@ -12,7 +12,7 @@ import { useFitness, type FitnessData } from '@/features/fitness/useFitness';
 export default function SetupScreen() {
   const { step } = useLocalSearchParams<{ step?: SetupStep }>();
   const data = useFitness();
-  if (data.loading) return <View style={styles.center}><ActivityIndicator color={colors.electric} /></View>;
+  if (data.loading) return <View style={styles.center}><ActivityIndicator color={colors.accent} /></View>;
   // Mounted only after loading, so the form starts from the saved values.
   return <Setup data={data} only={step && STEPS.includes(step) ? step : null} />;
 }
@@ -78,7 +78,7 @@ function Setup({ data, only }: { data: FitnessData; only: SetupStep | null }) {
         <>
           {problem ? <AppText tone="danger" accessibilityLiveRegion="polite">{problem}</AppText> : null}
           <View style={styles.row}>
-            {!only && index > 0 ? <Button label="Back" variant="glass" onPress={back} disabled={busy} style={styles.flex} /> : null}
+            {!only && index > 0 ? <Button label="Back" variant="secondary" onPress={back} disabled={busy} style={styles.flex} /> : null}
             <Button label={only ? 'Save' : review ? 'Finish setup' : 'Next'} onPress={next} loading={busy} style={styles.flex} />
           </View>
         </>
@@ -86,13 +86,13 @@ function Setup({ data, only }: { data: FitnessData; only: SetupStep | null }) {
     >
       {!only ? <ProgressBar progress={index / STEPS.length} label="Setup progress" /> : null}
       {review ? (
-        <GlassCard>
+        <Card>
           <Row label="Weight" value={`${form.weight} ${form.unit === 'metric' ? 'kg' : 'lb'}${form.target ? ` → ${form.target}` : ''}`} />
           <Row label="Goals" detail={form.goals.map((g) => labelOf(GOALS, g)).join(', ')} />
           <Row label="Workouts" detail={`${labelOf(MODES, form.mode)}, ${form.minutes} min, ${DAYS.filter(([d]) => form.days.includes(d)).map(([, l]) => l).join(' ')}`} />
           <Row label="Limitations" value={form.limitations.length ? String(form.limitations.length) : 'None'} last />
           <AppText variant="caption" tone="muted">You can change all of this later. TRACK gives general fitness guidance, not medical advice. Stop if something hurts.</AppText>
-        </GlassCard>
+        </Card>
       ) : (
         <SetupStepFields step={step} form={form} editing={only !== null && data.current !== null} replace={setForm} onDraft={setDraft} change={(patch) => setForm((f) => ({ ...f, ...patch }))} />
       )}

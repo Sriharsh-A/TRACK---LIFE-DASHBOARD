@@ -1,23 +1,32 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { AppText } from './AppText';
-import { colors, gradients, radius, spacing } from './theme';
+import Animated from 'react-native-reanimated';
+import { AppText, type Tone } from './AppText';
+import { colors, radius, shadows, spacing } from './theme';
+import { usePress } from './usePress';
 
-type Variant = 'primary' | 'glass' | 'ghost' | 'danger';
+/**
+ * primary: the one thing this screen is for. Lime, once per view.
+ * secondary: useful, not the point. ghost: a way out. danger: removes something.
+ */
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 interface ButtonProps {
   label: string;
   onPress: () => void;
   variant?: Variant;
+  size?: 'normal' | 'large';
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
 }
 
-export function Button({ label, onPress, variant = 'primary', loading, disabled, style, accessibilityHint }: ButtonProps) {
+const tone: Record<Variant, Tone> = { primary: 'ink', secondary: 'primary', ghost: 'secondary', danger: 'danger' };
+
+export function Button({ label, onPress, variant = 'primary', size = 'normal', loading, disabled, style, accessibilityHint }: ButtonProps) {
   const inactive = disabled || loading;
+  const press = usePress();
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,55 +34,30 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
+      {...press.handlers}
       onPress={() => {
         void Haptics.selectionAsync().catch(() => undefined);
         onPress();
       }}
-      style={({ pressed }) => [styles.base, variantStyle[variant], pressed && styles.pressed, inactive && styles.inactive, style]}
+      style={style}
     >
-      {variant === 'primary' ? (
-        <LinearGradient colors={gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      ) : null}
-      <View style={styles.content}>
+      <Animated.View style={[styles.base, size === 'large' && styles.large, styles[variant], disabled && variant !== 'ghost' && styles.off, press.style]}>
         {loading ? (
-          <ActivityIndicator color={variant === 'primary' ? colors.textPrimary : colors.electric} />
+          <ActivityIndicator color={variant === 'primary' ? colors.ink : colors.textPrimary} />
         ) : (
-          <AppText variant="bodyStrong" tone={variant === 'danger' ? 'danger' : variant === 'ghost' ? 'electric' : 'primary'}>
-            {label}
-          </AppText>
+          <AppText variant={size === 'large' ? 'heading' : 'bodyStrong'} tone={disabled ? 'secondary' : tone[variant]} align="center">{label}</AppText>
         )}
-      </View>
+      </Animated.View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    minHeight: 52,
-    borderRadius: radius.md,
-    overflow: 'hidden',
-    justifyContent: 'center',
-  },
-  content: {
-    paddingHorizontal: spacing.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.985 }] },
-  inactive: { opacity: 0.5 },
+  base: { minHeight: 54, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignItems: 'center', justifyContent: 'center' },
+  large: { minHeight: 64 },
+  primary: { backgroundColor: colors.accent, boxShadow: shadows.action },
+  secondary: { backgroundColor: colors.raised, boxShadow: shadows.raised },
+  ghost: {},
+  danger: { borderWidth: 1, borderColor: colors.lineStrong },
+  off: { backgroundColor: colors.surface, boxShadow: 'none' },
 });
-
-const variantStyle: Record<Variant, ViewStyle> = {
-  primary: {},
-  glass: {
-    backgroundColor: colors.glassFillTop,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.glassHighlight,
-  },
-  ghost: { backgroundColor: 'transparent' },
-  danger: {
-    backgroundColor: 'rgba(255, 92, 112, 0.08)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255, 92, 112, 0.35)',
-  },
-};

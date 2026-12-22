@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { FloatingTabBar } from '@/ui';
+import { TabBar } from '@/ui';
 import { useSessionUi } from '@/features/fitness/sessionUi';
 
 export default function TabsLayout() {
@@ -12,7 +12,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={(props) => <FloatingTabBar {...props} />}
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
